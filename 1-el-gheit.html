@@ -1,0 +1,2624 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1c3a26">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>الغيط — El Gheit</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#16281c;
+  font-family:"Cairo","Noto Sans Arabic","Noto Kufi Arabic","Segoe UI",Tahoma,system-ui,sans-serif;
+  color:#2b3a2c;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#cv{position:fixed;inset:0;display:block;touch-action:none;width:100%;height:100%}
+
+/* ---------- شريط علوي ---------- */
+#hud{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;gap:7px;align-items:center;
+  padding:calc(env(safe-area-inset-top,0px) + 9px) 11px 0;pointer-events:none}
+.pill{pointer-events:auto;display:flex;align-items:center;gap:6px;
+  background:rgba(17,33,23,.74);border:1px solid rgba(255,255,255,.15);border-radius:999px;
+  padding:7px 12px;color:#f8f2e2;font-weight:800;font-size:14px;line-height:1;
+  backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+  box-shadow:0 5px 16px rgba(0,0,0,.25)}
+.pill .ico{display:flex;align-items:center}
+.pill svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pill.coins{color:#ffd45e}
+.pill.coins .ico{filter:drop-shadow(0 0 3px rgba(255,200,60,.5))}
+.pill.lvl{gap:8px;color:#dff3c9}
+.pill .lvlbadge{display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;
+  background:linear-gradient(180deg,#ffe08a,#e9a63a);color:#5a3a06;font-size:12px;font-weight:900}
+.xp{width:52px;height:7px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+.xp i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ffe08a,#f0a63a);transition:width .35s}
+.pill.store{color:#e8ddc4;font-size:13px}
+.spacer{flex:1}
+
+/* ---------- أزرار الزوم ---------- */
+#zoomers{position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:9;display:flex;flex-direction:column;gap:7px}
+#zoomers button{width:38px;height:38px;border-radius:13px;border:1px solid rgba(255,255,255,.16);
+  background:rgba(17,33,23,.72);color:#f4ecd8;font-size:17px;font-weight:800;line-height:1;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 4px 12px rgba(0,0,0,.22)}
+#zoomers button:active{transform:scale(.94)}
+
+/* ---------- شريط سفلي ---------- */
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:12;display:flex;justify-content:center;gap:6px;
+  padding:8px 10px calc(env(safe-area-inset-bottom,0px) + 9px)}
+#dock .wrap{display:flex;gap:4px;max-width:calc(100vw - 18px);background:rgba(17,33,23,.84);border:1px solid rgba(255,255,255,.14);
+  border-radius:22px;padding:6px;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+  box-shadow:0 10px 30px rgba(0,0,0,.34)}
+.dockbtn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  flex:0 0 auto;width:58px;padding:7px 2px 6px;white-space:nowrap;border:0;border-radius:16px;background:transparent;color:#efe6cf;
+  font-family:inherit;font-size:10.5px;font-weight:700;line-height:1;transition:background .15s,transform .1s}
+.dockbtn .di{display:flex;align-items:center;justify-content:center;height:22px;line-height:1}
+.dockbtn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.dockbtn:active{transform:scale(.95);background:rgba(255,255,255,.08)}
+.dockbtn.on{background:rgba(255,214,120,.16)}
+.dockbtn .dot{position:absolute;top:5px;left:50%;margin-left:12px;width:8px;height:8px;border-radius:50%;
+  background:#ffd45e;box-shadow:0 0 0 2px rgba(17,33,23,.9)}
+.dockbtn.locked{opacity:.42}
+
+/* ---------- الشيت ---------- */
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:30;max-height:66vh;overflow-y:auto;
+  background:linear-gradient(180deg,#fffaf0,#f5e9d2);border-radius:26px 26px 0 0;
+  padding:14px 14px calc(env(safe-area-inset-bottom,0px) + 18px);
+  box-shadow:0 -12px 44px rgba(0,0,0,.4);transform:translateY(112%);
+  transition:transform .3s cubic-bezier(.22,1,.36,1);-webkit-overflow-scrolling:touch}
+#sheet.open{transform:translateY(0)}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sheet-head h2{margin:0;font-size:17px;font-weight:900;color:#233a26;letter-spacing:0}
+.sheet-head button{width:32px;height:32px;border-radius:11px;border:0;background:#eadfc6;color:#4a5b45;font-size:15px;font-weight:900}
+.sheet-sub{font-size:12px;color:#7b8a72;margin:-6px 0 10px;font-weight:600}
+
+/* بطاقات */
+.card{display:flex;align-items:center;gap:11px;background:#fff;border:1px solid #ece0c6;border-radius:17px;
+  padding:10px 11px;margin-bottom:8px;box-shadow:0 2px 8px rgba(120,100,60,.07)}
+.card .ic{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#f5f9ee,#e6f0d9);flex:none;border:1px solid #e8eede}
+.ico-s{display:inline-flex;align-items:center;justify-content:center}
+.ico-s svg{width:var(--is,18px);height:var(--is,18px);stroke:currentColor;fill:none;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round}
+.card .ic .ico-s svg{width:24px;height:24px}
+.av{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  flex:none;background:linear-gradient(180deg,#f7e3b8,#eccf92);border:1px solid #e0c98e}
+.av1{background:linear-gradient(180deg,#e2f0d2,#cfe4b8);border-color:#c8dcae}
+.av2{background:linear-gradient(180deg,#e8e6f5,#d6d2ec);border-color:#cfc9e4}
+.av3{background:linear-gradient(180deg,#fbe3d4,#f4cdb6);border-color:#eec5ac}
+.av .ico-s svg{width:22px;height:22px}
+.chip{display:inline-flex;align-items:center;gap:3px;background:#f4efe0;border-radius:9px;padding:3px 7px;
+  font-weight:800;color:#a4653c;font-size:12px}
+.chip.ok{background:#e8f2d8;color:#4a8a2c}
+.chip .ico-s svg{width:14px;height:14px}
+.card .meta .ico-s svg{width:14px;height:14px;vertical-align:-2px}
+.card .info{flex:1;min-width:0}
+.card .nm{font-size:14px;font-weight:900;color:#26381f}
+.card .meta{font-size:11.5px;color:#7d8a72;font-weight:600;margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card .meta b{color:#a07833;font-weight:800}
+.btn{border:0;border-radius:13px;padding:9px 14px;font-family:inherit;font-size:13px;font-weight:900;
+  background:linear-gradient(180deg,#8ec93f,#6da82a);color:#fff;box-shadow:0 3px 0 #55891c,0 4px 10px rgba(90,140,40,.25)}
+.btn:active{transform:translateY(1px);box-shadow:0 2px 0 #55891c}
+.btn.gold{background:linear-gradient(180deg,#ffd76b,#f0a93a);color:#4d3305;box-shadow:0 3px 0 #c9861f,0 4px 10px rgba(220,160,40,.25)}
+.btn.gold:active{box-shadow:0 2px 0 #c9861f}
+.btn.ghost{background:#eadfc6;color:#4a5b45;box-shadow:0 3px 0 #d8caab}
+.btn[disabled]{opacity:.45;box-shadow:none;filter:grayscale(.35)}
+.btn.sm{padding:7px 11px;font-size:12px;border-radius:11px}
+.rowsep{height:1px;background:#ece0c6;margin:10px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stcard{background:#fff;border:1px solid #ece0c6;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.stcard .top{display:flex;align-items:center;gap:7px}
+.stcard .top .ico-s svg{width:20px;height:20px}
+.stcard .top .nm{font-size:13px;font-weight:900}
+.stcard .cnt{font-size:19px;font-weight:900;color:#31492c}
+.stcard .cnt small{font-size:11px;color:#8d9a84;font-weight:700}
+.empty{text-align:center;color:#93a089;font-size:13px;font-weight:700;padding:22px 10px}
+
+/* ---------- توست ---------- */
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 62px);transform:translate(-50%,-14px);
+  z-index:40;background:rgba(20,38,26,.95);color:#fbf5e4;font-size:13px;font-weight:800;
+  padding:10px 16px;border-radius:15px;opacity:0;pointer-events:none;max-width:86vw;text-align:center;
+  box-shadow:0 10px 26px rgba(0,0,0,.34);transition:opacity .22s,transform .22s;line-height:1.5}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- شاشة البداية ---------- */
+#modal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+  background:rgba(8,18,12,.62);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);padding:20px}
+#modal.hidden{display:none}
+.mcard{width:100%;max-width:344px;background:linear-gradient(180deg,#fffaf0,#f6ead3);border-radius:26px;
+  padding:22px 20px 18px;text-align:center;box-shadow:0 22px 60px rgba(0,0,0,.45);
+  border:1px solid rgba(255,255,255,.6)}
+.mcard h1{margin:0;font-size:31px;font-weight:900;color:#2b4526;letter-spacing:0}
+.mcard .en{font-size:12px;letter-spacing:3px;color:#a5915f;font-weight:800;margin-top:3px;direction:ltr}
+.mcard p{font-size:13.5px;color:#5c6b52;line-height:1.85;font-weight:600;margin:14px 0 16px}
+.mcard .btn{width:100%;padding:13px;font-size:15px;border-radius:15px}
+.mrow{display:flex;gap:8px;margin-top:10px;font-size:11.5px;color:#7d8a72;font-weight:700;justify-content:center;flex-wrap:wrap}
+.mrow span{background:#efe4cc;border-radius:9px;padding:5px 9px}
+
+@media (max-width:390px){.dockbtn{width:50px;font-size:9.6px}.dockbtn svg{width:20px;height:20px}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="hud">
+  <div class="pill coins"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 8.4v7.2M9.8 9.6h3.4a1.9 1.9 0 0 1 0 3.8h-2.4a1.9 1.9 0 0 0 0 3.8h3.4"/></svg></span><span id="coins">0</span></div>
+  <div class="pill lvl"><span class="lvlbadge" id="lvlNum">1</span><div class="xp"><i id="xpfill"></i></div></div>
+  <div class="spacer"></div>
+  <div class="pill store"><span class="ico"><svg viewBox="0 0 24 24"><path d="M3.5 7.6 12 3.4l8.5 4.2v8.8L12 20.6 3.5 16.4z"/><path d="M3.5 7.6 12 11.8l8.5-4.2M12 11.8v8.8"/></svg></span><span id="store">0/90</span></div>
+</div>
+
+<div id="zoomers">
+  <button id="zin">＋</button>
+  <button id="zout">－</button>
+  <button id="zfit">◎</button>
+</div>
+
+<div id="dock"><div class="wrap"></div></div>
+
+<div id="sheet">
+  <div class="sheet-head"><h2 id="sheetTitle"></h2><button id="sheetClose">✕</button></div>
+  <div id="sheetBody"></div>
+</div>
+
+<div id="toast"></div>
+
+<div id="modal">
+  <div class="mcard">
+    <h1>الغيط</h1>
+    <div class="en">EL GHEIT</div>
+    <p>ازرع أرضك، احصد المحصول، وكمّل طلبات السوق.<br>كل ما تزرع وتسلّم تكسب خبرة وتفتح محاصيل وأراضي جديدة.</p>
+    <button class="btn gold" id="startBtn">يلا نبدأ</button>
+    <div class="mrow"><span>ازرع واحصد</span><span>سلّم طلبات</span><span>كبّر مزرعتك</span></div>
+  </div>
+</div>
+
+<script>'use strict';
+/* ==========================================================================
+   الغيط — The Field
+   لعبة مزرعة إيزومتريك. كل الرسومات مرسومة بالكود من الصفر (بدون أي أصول خارجية).
+   ========================================================================== */
+(function () {
+
+  const $ = (s) => document.querySelector(s);
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const TAU = Math.PI * 2;
+
+  function hash(x, y) {
+    let h = Math.imul((x | 0) + 7, 374761393) + Math.imul((y | 0) + 13, 668265263);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
+  const nf = (n) => Math.round(n).toLocaleString('en-US');
+  function tfmt(ms) {
+    ms = Math.max(0, ms);
+    const s = Math.ceil(ms / 1000);
+    if (s < 60) return s + ' ث';
+    const m = Math.floor(s / 60), ss = s % 60;
+    if (m < 60) return m + ':' + String(ss).padStart(2, '0');
+    const hh = Math.floor(m / 60);
+    return hh + ' س ' + (m % 60) + ' د';
+  }
+  function shortT(ms) {
+    ms = Math.max(0, ms);
+    const s = Math.ceil(ms / 1000);
+    if (s < 60) return s + 'ث';
+    const m = Math.floor(s / 60), ss = s % 60;
+    if (m < 60) return m + ':' + String(ss).padStart(2, '0');
+    return Math.floor(m / 60) + 'س';
+  }
+  function shade(hex, f) {
+    const n = parseInt(hex.slice(1), 16);
+    let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    if (f <= 1) { r *= f; g *= f; b *= f; }
+    else { const t = f - 1; r += (255 - r) * t; g += (255 - g) * t; b += (255 - b) * t; }
+    return 'rgb(' + (r | 0) + ',' + (g | 0) + ',' + (b | 0) + ')';
+  }
+
+  /* ------------------------------- إعدادات ------------------------------- */
+  const TW = 96, TH = 48, MW = 14, MH = 14;
+  const SLAB = 34;                      // سمك قاعدة الخريطة
+
+  const CROPS = {
+    wheat: { key: 'wheat', name: 'قمح', cost: 12, time: 40, yield: 2, sell: 26, xp: 5, lvl: 1, icon: '🌾' },
+    corn: { key: 'corn', name: 'ذرة', cost: 28, time: 100, yield: 2, sell: 62, xp: 10, lvl: 2, icon: '🌽' },
+    tomato: { key: 'tomato', name: 'طماطم', cost: 50, time: 200, yield: 2, sell: 115, xp: 18, lvl: 3, icon: '🍅' },
+    cotton: { key: 'cotton', name: 'قطن', cost: 95, time: 400, yield: 1, sell: 240, xp: 32, lvl: 4, icon: '🧶' }
+  };
+  const CROP_ORDER = ['wheat', 'corn', 'tomato', 'cotton'];
+
+  const ITEMS = {
+    wheat: { name: 'قمح', icon: '🌾', sell: 26 },
+    corn: { name: 'ذرة', icon: '🌽', sell: 62 },
+    tomato: { name: 'طماطم', icon: '🍅', sell: 115 },
+    cotton: { name: 'قطن', icon: '🧶', sell: 240 },
+    bread: { name: 'عيش', icon: '🍞', sell: 120 },
+    egg: { name: 'بيض', icon: '🥚', sell: 45 },
+    oil: { name: 'زيت', icon: '🫙', sell: 210 },
+    cloth: { name: 'قماش', icon: '🧵', sell: 380 }
+  };
+  const ITEM_ORDER = ['wheat', 'corn', 'tomato', 'cotton', 'bread', 'egg', 'oil', 'cloth'];
+
+  // المصانع: بتاخد محصول خام وترجّع منتج
+  const FACTORIES = {
+    bakery: { id: 'bakery', name: 'المخبز', lvl: 2, need: 'wheat', qty: 3, out: 'bread', time: 75, xp: 8, icon: 'bread', col: '#c98a45' },
+    oil: { id: 'oil', name: 'المعصرة', lvl: 3, need: 'corn', qty: 3, out: 'oil', time: 110, xp: 14, icon: 'oil', col: '#c9a227' },
+    textile: { id: 'textile', name: 'مصنع الغزل', lvl: 4, need: 'cotton', qty: 2, out: 'cloth', time: 150, xp: 22, icon: 'cloth', col: '#8a7bb5' }
+  };
+  const FACTORY_ORDER = ['bakery', 'oil', 'textile'];
+
+  const CAP = 90;                     // سعة المخزن
+  const BAKERY_LVL = 2, COOP_LVL = 3;
+  const COOP_TIME = 90, COOP_MAX = 5;
+
+  const PLOT_SPOTS = [
+    [3, 6], [4, 6], [5, 6], [3, 7], [4, 7], [5, 7],
+    [6, 6], [6, 7], [3, 8], [4, 8], [5, 8], [6, 8]
+  ];
+
+  const BUILDINGS = [
+    { id: 'house', name: 'البيت', kind: 'house', x: 1, y: 2, w: 3, h: 2 },
+    { id: 'silo', name: 'المخزن', kind: 'silo', x: 6, y: 1, w: 2, h: 2 },
+    { id: 'bakery', name: 'المخبز', kind: 'bakery', x: 11, y: 2, w: 2, h: 2 },
+    { id: 'well', name: 'البئر', kind: 'well', x: 8, y: 5, w: 1, h: 1 },
+    { id: 'pen', name: 'الحظيرة', kind: 'pen', x: 10, y: 9, w: 3, h: 3 },
+    { id: 'market', name: 'السوق', kind: 'market', x: 8, y: 10, w: 2, h: 2 },
+    { id: 'oil', name: 'المعصرة', kind: 'workshop', cfg: 'oil', x: 0, y: 5, w: 2, h: 2 },
+    { id: 'textile', name: 'مصنع الغزل', kind: 'workshop', cfg: 'textile', x: 11, y: 6, w: 2, h: 2 }
+  ];
+
+  // أشجار ونخل وقصب — ديكور ثابت
+  const TREES = [
+    { x: 2, y: 1, t: 'palm' }, { x: 10, y: 1, t: 'palm' }, { x: 0, y: 11, t: 'palm' },
+    { x: 13, y: 8, t: 'palm' }, { x: 0, y: 9, t: 'palm' },
+    { x: 8, y: 1, t: 'fruit', c: 'orange' }, { x: 10, y: 5, t: 'fruit', c: 'orange' },
+    { x: 13, y: 9, t: 'fruit', c: 'orange' }, { x: 2, y: 10, t: 'fruit', c: 'tomato' },
+    { x: 1, y: 12, t: 'fruit', c: 'orange' }, { x: 13, y: 13, t: 'fruit', c: 'tomato' },
+    { x: 6, y: 12, t: 'sugar' }, { x: 7, y: 12, t: 'sugar' }, { x: 7, y: 13, t: 'sugar' },
+    { x: 0, y: 7, t: 'bush' }, { x: 4, y: 1, t: 'bush' }, { x: 4, y: 11, t: 'bush' },
+    { x: 9, y: 13, t: 'bush' }, { x: 2, y: 4, t: 'bush' }, { x: 13, y: 6, t: 'bush' }
+  ];
+  const REEDS = [[4, 1], [11, 1], [12, 1], [13, 3], [3, 1]];
+
+  function buildPath() {
+    const p = new Set();
+    const add = (x, y) => { if (x >= 0 && y >= 0 && x < MW && y < MH) p.add(x + ',' + y); };
+    for (let x = 0; x < MW; x++) add(x, 4);
+    for (let y = 4; y <= 10; y++) add(9, y);
+    for (let x = 10; x <= 12; x++) add(x, 8);
+    return p;
+  }
+  function buildWater() {
+    const w = new Set();
+    for (let x = 0; x < MW; x++) w.add(x + ',0');
+    for (let y = 0; y <= 5; y++) w.add('13,' + y);
+    return w;
+  }
+
+  /* -------------------------------- حالة -------------------------------- */
+  const SAVE_KEY = 'elgheit_save_v1';
+
+  function freshOrders(level) {
+    const o = [];
+    for (let i = 0; i < 3; i++) o.push(makeOrder(level, i));
+    return o;
+  }
+
+  const CUSTOMERS = [
+    { name: 'الحاج محمود', emoji: '👨‍🌾' },
+    { name: 'أم خالد', emoji: '🧕' },
+    { name: 'سامي التاجر', emoji: '🧑‍💼' },
+    { name: 'المدرسة', emoji: '🏫' },
+    { name: 'القطار', emoji: '🚂' },
+    { name: 'المركب', emoji: '⛵' },
+    { name: 'عم صابر', emoji: '👴' },
+    { name: 'بنت الجيران', emoji: '👧' }
+  ];
+
+  function orderPool(level) {
+    const pool = ['wheat'];
+    if (level >= 2) pool.push('corn');
+    if (level >= 3) pool.push('tomato');
+    if (level >= 4) pool.push('cotton');
+    if (level >= FACTORIES.bakery.lvl) pool.push('bread');
+    if (level >= FACTORIES.oil.lvl) pool.push('oil');
+    if (level >= FACTORIES.textile.lvl) pool.push('cloth');
+    if (level >= COOP_LVL) pool.push('egg');
+    return pool;
+  }
+
+  let orderSeq = 1;
+  function makeOrder(level, seedIdx) {
+    const pool = orderPool(level);
+    const n = pool.length === 1 ? 1 : (1 + (Math.floor(Math.random() * Math.min(2, pool.length))));
+    const chosen = [];
+    while (chosen.length < n) {
+      const it = pool[Math.floor(Math.random() * pool.length)];
+      if (!chosen.includes(it)) chosen.push(it);
+    }
+    const items = {};
+    let value = 0;
+    chosen.forEach((it) => {
+      const q = 2 + Math.floor(Math.random() * 3);
+      items[it] = q;
+      value += ITEMS[it].sell * q;
+    });
+    const cust = CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)];
+    return {
+      id: 'o' + (orderSeq++) + '_' + Date.now().toString(36),
+      who: cust.name, emoji: cust.emoji,
+      items: items,
+      coins: Math.round(value * 1.55 + 30),
+      xp: 6 + Math.round(value / 22)
+    };
+  }
+
+  function defaultState() {
+    const plots = [];
+    for (let i = 0; i < PLOT_SPOTS.length; i++) plots.push({ c: null, at: 0, rd: 0 });
+    return {
+      v: 1, coins: 420, xp: 0, level: 1,
+      items: { wheat: 0, corn: 0, tomato: 0, cotton: 0, bread: 0, egg: 0, oil: 0, cloth: 0 },
+      plots: plots, plotCount: 6,
+      jobs: { bakery: null, oil: null, textile: null },
+      coop: { at: Date.now(), eggs: 0 },
+      orders: freshOrders(1),
+      welcome: false,
+      muted: false,
+      created: Date.now()
+    };
+  }
+
+  let S = defaultState();
+
+  function save() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { }
+  }
+  function load() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (!d || d.v !== 1) return;
+      const base = defaultState();
+      S = Object.assign(base, d);
+      S.items = Object.assign(base.items, d.items || {});
+      if (!Array.isArray(S.plots) || S.plots.length < PLOT_SPOTS.length) {
+        const plots = [];
+        for (let i = 0; i < PLOT_SPOTS.length; i++) plots.push({ c: null, at: 0, rd: 0 });
+        S.plots = plots;
+      }
+      if (!Array.isArray(S.orders) || !S.orders.length) S.orders = freshOrders(S.level);
+      if (!S.coop) S.coop = { at: Date.now(), eggs: 0 };
+      if (!S.jobs) S.jobs = { bakery: null, oil: null, textile: null };
+      FACTORY_ORDER.forEach((k) => { if (S.jobs[k] === undefined) S.jobs[k] = null; });
+    } catch (e) { S = defaultState(); }
+  }
+
+  /* ------------------------------ حسابات ------------------------------ */
+  const xpNeed = (lvl) => Math.round(60 * Math.pow(lvl, 1.5));
+  const storeUsed = () => ITEM_ORDER.reduce((a, k) => a + (S.items[k] || 0), 0);
+  const plotCost = () => Math.round(240 * Math.pow(1.75, S.plotCount - 6));
+
+  function addXp(n) {
+    S.xp += n;
+    let leveled = false;
+    while (S.xp >= xpNeed(S.level)) {
+      S.xp -= xpNeed(S.level);
+      S.level++;
+      leveled = true;
+      const unlocked = [];
+      CROP_ORDER.forEach((k) => { if (CROPS[k].lvl === S.level) unlocked.push('زراعة ' + CROPS[k].name); });
+      if (S.level === BAKERY_LVL) unlocked.push('المخبز');
+      if (S.level === COOP_LVL) unlocked.push('الحظيرة');
+      toast('🎉 المستوى ' + S.level + '!' + (unlocked.length ? ' اتفتح: ' + unlocked.join(' و ') : ''), 3200);
+    }
+    if (leveled) { renderDock(); if (sheetOpen()) refreshSheet(); }
+    syncHud();
+  }
+
+  /* ------------------------------ عمليات ------------------------------ */
+  function plant(plotIdx, cropKey) {
+    const p = S.plots[plotIdx];
+    const crop = CROPS[cropKey];
+    if (!p || p.c) return false;
+    if (S.level < crop.lvl) { toast('المحصول ده بيفتح عند المستوى ' + crop.lvl); return false; }
+    if (S.coins < crop.cost) { toast('مش معاك فلوس كفاية'); return false; }
+    S.coins -= crop.cost;
+    p.c = cropKey; p.at = Date.now(); p.rd = Date.now() + crop.time * 1000;
+    save(); syncHud(); pop(PLOT_SPOTS[plotIdx][0], PLOT_SPOTS[plotIdx][1], '🌱');
+    return true;
+  }
+
+  function harvest(plotIdx) {
+    const p = S.plots[plotIdx];
+    if (!p || !p.c) return false;
+    if (Date.now() < p.rd) { toast('لسه ' + tfmt(p.rd - Date.now())); return false; }
+    const crop = CROPS[p.c];
+    const y = crop.yield;
+    if (storeUsed() + y > CAP) { toast('المخزن مليان — بيع حاجة الأول'); return false; }
+    S.items[p.c] = (S.items[p.c] || 0) + y;
+    S.coins += 0;
+    p.c = null; p.at = 0; p.rd = 0;
+    addXp(crop.xp);
+    save();
+    pop(PLOT_SPOTS[plotIdx][0], PLOT_SPOTS[plotIdx][1], ITEMS[p.c] ? '✨' : '✨');
+    return true;
+  }
+
+  function sellItem(k) {
+    const n = S.items[k] || 0;
+    if (n <= 0) return;
+    S.items[k] = 0;
+    S.coins += ITEMS[k].sell * n;
+    toast('اتبيع ' + n + ' ' + ITEMS[k].name + ' بـ ' + nf(ITEMS[k].sell * n) + ' عملة');
+    save(); syncHud(); refreshSheet();
+  }
+
+  function deliver(orderId) {
+    const o = S.orders.find((x) => x.id === orderId);
+    if (!o) return;
+    for (const k in o.items) if ((S.items[k] || 0) < o.items[k]) { toast('مش معاك الكمية الكاملة'); return; }
+    for (const k in o.items) S.items[k] -= o.items[k];
+    S.coins += o.coins;
+    addXp(o.xp);
+    toast('✅ اتسلّم لـ' + o.who + ' — +' + nf(o.coins) + ' عملة');
+    S.orders = S.orders.filter((x) => x.id !== orderId);
+    S.orders.push(makeOrder(S.level));
+    save(); syncHud(); refreshSheet();
+  }
+
+  function canDeliver(o) {
+    for (const k in o.items) if ((S.items[k] || 0) < o.items[k]) return false;
+    return true;
+  }
+
+  function factoryReady(id) {
+    const j = S.jobs[id];
+    return !!(j && Date.now() >= j.rd);
+  }
+  function startFactory(id) {
+    const f = FACTORIES[id];
+    if (S.level < f.lvl) { toast(f.name + ' بيفتح عند المستوى ' + f.lvl); return; }
+    if (S.jobs[id]) { toast('فيه شغل جوه ' + f.name); return; }
+    if ((S.items[f.need] || 0) < f.qty) { toast('محتاج ' + f.qty + ' ' + ITEMS[f.need].name); return; }
+    if (storeUsed() >= CAP) { toast('المخزن مليان'); return; }
+    S.items[f.need] -= f.qty;
+    S.jobs[id] = { at: Date.now(), rd: Date.now() + f.time * 1000 };
+    save(); syncHud(); refreshSheet();
+  }
+  function collectFactory(id) {
+    if (!factoryReady(id)) return;
+    const f = FACTORIES[id];
+    if (storeUsed() >= CAP) { toast('المخزن مليان'); return; }
+    S.jobs[id] = null;
+    S.items[f.out] = (S.items[f.out] || 0) + 1;
+    addXp(f.xp);
+    toast(ITEMS[f.out].name + ' جاهز من ' + f.name);
+    const b = BUILDINGS.find((x) => x.id === id);
+    if (b) pop(b.x + b.w / 2, b.y + b.h / 2, '+1');
+    save(); syncHud(); refreshSheet();
+  }
+
+  function coopTick() {
+    if (S.level < COOP_LVL) return;
+    const now = Date.now();
+    if (S.coop.eggs < COOP_MAX && now - S.coop.at >= COOP_TIME * 1000) {
+      const n = Math.floor((now - S.coop.at) / (COOP_TIME * 1000));
+      S.coop.eggs = Math.min(COOP_MAX, S.coop.eggs + n);
+      S.coop.at = now;
+      save();
+    }
+  }
+  function collectEggs() {
+    if (S.coop.eggs <= 0) return;
+    const n = S.coop.eggs;
+    if (storeUsed() + n > CAP) { toast('المخزن مليان'); return; }
+    S.coop.eggs = 0; S.coop.at = Date.now();
+    S.items.egg = (S.items.egg || 0) + n;
+    addXp(n * 3);
+    toast('🥚 ' + n + ' بيضة');
+    pop(10.5, 10.5, '🥚');
+    save(); syncHud(); refreshSheet();
+  }
+
+  function buyPlot() {
+    if (S.plotCount >= PLOT_SPOTS.length) { toast('الأرض كلها اتملت'); return; }
+    const c = plotCost();
+    if (S.coins < c) { toast('محتاج ' + nf(c) + ' عملة'); return; }
+    S.coins -= c; S.plotCount++;
+    toast('🌱 أرض جديدة اتضافت للحقل');
+    save(); syncHud(); refreshSheet();
+  }
+
+/* ==========================================================================
+   طبقة الرسم — الأرض والمحاصيل (كل شكل مرسوم بالكود)
+   ========================================================================== */
+
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  let dpr = 1, VW = 0, VH = 0;
+
+  const ORX = 0, ORY = (MW + MH) / 2 * TH / 2;
+  const cam = { x: 0, y: 0, z: 0.95, tx: 0, ty: 0, tz: 0.95 };
+
+  const P = (x, y) => [(x - y) * TW / 2, (x + y) * TH / 2];
+
+  function poly(pts) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+  }
+  function fillPoly(pts, style) { poly(pts); ctx.fillStyle = style; ctx.fill(); }
+  function strokePoly(pts, style, w) { poly(pts); ctx.strokeStyle = style; ctx.lineWidth = w || 1; ctx.stroke(); }
+  function quad(x, y, w, h) { return [P(x, y), P(x + w, y), P(x + w, y + h), P(x, y + h)]; }
+  function up(p, h) { return [p[0], p[1] - h]; }
+
+  function shadowEll(cx, cy, rx, ry, a) {
+    ctx.save();
+    ctx.globalAlpha = a === undefined ? 0.2 : a;
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, rx);
+    g.addColorStop(0, 'rgba(30,48,20,.85)');
+    g.addColorStop(0.55, 'rgba(30,48,20,.45)');
+    g.addColorStop(1, 'rgba(30,48,20,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /* --------------------------- قاعدة الخريطة --------------------------- */
+  function drawSlab() {
+    const A = P(0, 0), B = P(MW, 0), Cq = P(MW, MH), D = P(0, MH);
+    // ظل أرضي بعيد
+    ctx.save();
+    ctx.globalAlpha = 0.35;
+    const g2 = ctx.createRadialGradient(0, Cq[1] + 20, 20, 0, Cq[1] + 20, 760);
+    g2.addColorStop(0, 'rgba(0,0,0,.5)');
+    g2.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g2;
+    ctx.beginPath();
+    ctx.ellipse(0, Cq[1] + 12, 760, 200, 0, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+    // جوانب التربة
+    fillPoly([D, Cq, [Cq[0], Cq[1] + SLAB], [D[0], D[1] + SLAB]], '#6b4f2c');
+    fillPoly([Cq, B, [B[0], B[1] + SLAB], [Cq[0], Cq[1] + SLAB]], '#553d20');
+    ctx.save();
+    poly([D, Cq, [Cq[0], Cq[1] + SLAB], [D[0], D[1] + SLAB]]);
+    ctx.clip();
+    for (let i = 1; i <= 4; i++) {
+      const yy = SLAB * i / 4;
+      ctx.beginPath();
+      ctx.moveTo(D[0] - 20, D[1] + yy);
+      ctx.lineTo(Cq[0] + 20, Cq[1] + yy);
+      ctx.strokeStyle = 'rgba(0,0,0,.12)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    ctx.restore();
+    // حافة عشبية
+    fillPoly([D, Cq, [Cq[0], Cq[1] + 9], [D[0], D[1] + 9]], '#78a545');
+    fillPoly([Cq, B, [B[0], B[1] + 9], [Cq[0], Cq[1] + 9]], '#648c37');
+    ctx.strokeStyle = 'rgba(40,60,25,.25)';
+    ctx.lineWidth = 2;
+    poly([D, Cq, B]); ctx.stroke();
+  }
+
+  /* ------------------------------ الأرض ------------------------------ */
+  let DECOR = [];
+
+  function tileOccupied(x, y) {
+    for (let i = 0; i < BUILDINGS.length; i++) {
+      const b = BUILDINGS[i];
+      if (x >= b.x - 0.4 && x <= b.x + b.w + 0.4 && y >= b.y - 0.4 && y <= b.y + b.h + 0.4) return true;
+    }
+    for (let i = 0; i < PLOT_SPOTS.length; i++) {
+      const s = PLOT_SPOTS[i];
+      if (x >= s[0] - 0.3 && x <= s[0] + 1.3 && y >= s[1] - 0.3 && y <= s[1] + 1.3) return true;
+    }
+    return false;
+  }
+
+  function initDecor() {
+    DECOR = [];
+    for (let y = 0; y < MH; y++) {
+      for (let x = 0; x < MW; x++) {
+        const key = x + ',' + y;
+        if (PATHS.has(key) || WATER.has(key) || tileOccupied(x, y)) continue;
+        const v = hash(x * 13 + 1, y * 17 + 3);
+        const px = x + 0.15 + hash(x, y * 3) * 0.7;
+        const py = y + 0.15 + hash(y, x * 7) * 0.7;
+        if (v > 0.88) DECOR.push({ x: px, y: py, t: 'flower' });
+        else if (v > 0.80) DECOR.push({ x: px, y: py, t: 'stone' });
+        else DECOR.push({ x: px, y: py, t: 'tuft' });
+        const v2 = hash(x * 31 + 5, y * 23 + 9);
+        if (v2 > 0.72) DECOR.push({ x: x + 0.1 + hash(y, x) * 0.8, y: y + 0.1 + hash(x * 3, y) * 0.8, t: v2 > 0.94 ? 'flower' : 'tuft' });
+      }
+    }
+  }
+
+  function drawDecor(d, now) {
+    const p = P(d.x, d.y);
+    const sway = Math.sin(now / 1100 + d.x * 4) * 0.9;
+    if (d.t === 'tuft') {
+      ctx.strokeStyle = 'rgba(88,128,48,.55)';
+      ctx.lineWidth = 1.4;
+      for (let i = 0; i < 3; i++) {
+        const dx = (i - 1) * 2.6;
+        ctx.beginPath();
+        ctx.moveTo(p[0] + dx, p[1]);
+        ctx.quadraticCurveTo(p[0] + dx + sway * 0.5, p[1] - 5, p[0] + dx + sway + (i - 1) * 1.6, p[1] - 9 - i);
+        ctx.stroke();
+      }
+    } else if (d.t === 'flower') {
+      ctx.strokeStyle = 'rgba(88,128,48,.5)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0], p[1] - 6); ctx.stroke();
+      const col = hash(d.x * 7, d.y * 11) > 0.5 ? '#fff6e0' : '#ffd166';
+      ctx.fillStyle = col;
+      for (let i = 0; i < 4; i++) {
+        const a = i / 4 * TAU;
+        ctx.beginPath();
+        ctx.arc(p[0] + Math.cos(a) * 1.9, p[1] - 7 + Math.sin(a) * 1.9, 1.5, 0, TAU);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#f2a93b';
+      ctx.beginPath(); ctx.arc(p[0], p[1] - 7, 1.2, 0, TAU); ctx.fill();
+    } else {
+      ctx.fillStyle = 'rgba(150,146,130,.75)';
+      ctx.beginPath(); ctx.ellipse(p[0], p[1], 3.4, 2, 0.3, 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.35)';
+      ctx.beginPath(); ctx.ellipse(p[0] - 0.8, p[1] - 0.7, 1.5, 0.8, 0.3, 0, TAU); ctx.fill();
+    }
+  }
+
+  function drawGround(now, detail) {
+    const mapQ = quad(0, 0, MW, MH);
+    // قاعدة عشبية متصلة
+    const g = ctx.createLinearGradient(0, 0, 0, P(MW, MH)[1]);
+    g.addColorStop(0, '#96cb5d');
+    g.addColorStop(0.55, '#8bc252');
+    g.addColorStop(1, '#7cb247');
+    fillPoly(mapQ, g);
+
+    // تفاوت خفيف بين المربعات
+    for (let y = 0; y < MH; y++) {
+      for (let x = 0; x < MW; x++) {
+        const v = hash(x, y);
+        if (v > 0.62) {
+          ctx.globalAlpha = 0.06 + (v - 0.62) * 0.18;
+          fillPoly(quad(x, y, 1, 1), v > 0.84 ? '#c9e08a' : '#5f9436');
+          ctx.globalAlpha = 1;
+        }
+      }
+    }
+    // بقع عشب كبيرة ناعمة
+    for (let i = 0; i < 26; i++) {
+      const bx = hash(i * 3 + 1, 7) * MW, by = hash(i * 5 + 2, 11) * MH;
+      const p = P(bx, by);
+      const r = 40 + hash(i, 5) * 70;
+      const gg = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r);
+      gg.addColorStop(0, 'rgba(160,205,105,.22)');
+      gg.addColorStop(1, 'rgba(160,205,105,0)');
+      ctx.fillStyle = gg;
+      ctx.beginPath(); ctx.ellipse(p[0], p[1], r, r * 0.5, 0, 0, TAU); ctx.fill();
+    }
+
+    // الطرق
+    drawPaths();
+    // الترعة
+    drawWater(now);
+    // ديكور
+    if (detail) {
+      for (let i = 0; i < DECOR.length; i++) drawDecor(DECOR[i], now);
+    }
+    // حافة الخريطة
+    strokePoly(mapQ, 'rgba(58,88,34,.18)', 3);
+  }
+
+  function drawPaths() {
+    const tiles = [];
+    PATHS.forEach((k) => { const a = k.split(','); tiles.push([+a[0], +a[1]]); });
+    // جسم الطريق
+    tiles.forEach((t) => {
+      const q = quad(t[0] - 0.06, t[1] - 0.06, 1.12, 1.12);
+      fillPoly(q, '#dcc08c');
+    });
+    tiles.forEach((t) => {
+      const q = quad(t[0], t[1], 1, 1);
+      fillPoly(q, '#e2c998');
+    });
+    // حصى
+    tiles.forEach((t) => {
+      for (let i = 0; i < 4; i++) {
+        const v1 = hash(t[0] * 5 + i, t[1] * 3 + i);
+        const v2 = hash(t[0] * 2 + i, t[1] * 7 + i);
+        const p = P(t[0] + 0.1 + v1 * 0.8, t[1] + 0.1 + v2 * 0.8);
+        ctx.fillStyle = 'rgba(168,138,96,.35)';
+        ctx.beginPath(); ctx.ellipse(p[0], p[1], 1.8, 1.1, 0, 0, TAU); ctx.fill();
+      }
+    });
+  }
+
+  function drawWater(now) {
+    const tiles = [];
+    WATER.forEach((k) => { const a = k.split(','); tiles.push([+a[0], +a[1]]); });
+    tiles.forEach((t) => {
+      const q = quad(t[0] - 0.04, t[1] - 0.04, 1.08, 1.08);
+      fillPoly(q, '#4aa5c2');
+    });
+    tiles.forEach((t) => {
+      const v = hash(t[0], t[1]);
+      const q = quad(t[0], t[1], 1, 1);
+      fillPoly(q, v > 0.5 ? '#4faac7' : '#479fbc');
+      ctx.save();
+      poly(q); ctx.clip();
+      ctx.strokeStyle = 'rgba(255,255,255,.28)';
+      ctx.lineWidth = 1.8;
+      const tt = now / 1500 + v * 6;
+      for (let i = 0; i < 2; i++) {
+        const p = P(t[0] + 0.5, t[1] + 0.28 + i * 0.42);
+        const off = Math.sin(tt + i * 2) * 6;
+        ctx.beginPath();
+        ctx.moveTo(p[0] - 15 + off, p[1] - 2);
+        ctx.quadraticCurveTo(p[0] + off, p[1] - 7, p[0] + 15 + off, p[1] - 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    });
+    // حواف رملية على الحدود
+    tiles.forEach((t) => {
+      const x = t[0], y = t[1];
+      const nb = [[1, 0, [P(x + 1, y), P(x + 1, y + 1)]], [-1, 0, [P(x, y), P(x, y + 1)]],
+      [0, 1, [P(x, y + 1), P(x + 1, y + 1)]], [0, -1, [P(x, y), P(x + 1, y)]]];
+      nb.forEach((n) => {
+        if (WATER.has((x + n[0]) + ',' + (y + n[1]))) return;
+        const a = n[2][0], b = n[2][1];
+        ctx.beginPath();
+        ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]);
+        ctx.strokeStyle = '#e3cd9c';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+      });
+    });
+  }
+
+  /* ------------------------------ المحاصيل ------------------------------ */
+  const CROP_COL = {
+    wheat: { leaf: '#8fbf4f', ripe: '#e3b743', ripe2: '#c8932c' },
+    corn: { leaf: '#6fae3f', ripe: '#f2c53d', ripe2: '#d8a52a' },
+    tomato: { leaf: '#63a83a', ripe: '#e0402f', ripe2: '#b82a1e' },
+    cotton: { leaf: '#79b455', ripe: '#fbf7ea', ripe2: '#e3dcc6' }
+  };
+
+  function plantSprite(key, gx, gy, t, now) {
+    const p = P(gx, gy);
+    ctx.save();
+    ctx.translate(p[0], p[1]);
+    ctx.scale(1.22, 1.22);
+    ctx.translate(-p[0], -p[1]);
+    const col = CROP_COL[key];
+    const sway = Math.sin(now / 950 + gx * 2.4 + gy * 3.1) * 1.1;
+    const grow = clamp(t, 0, 1);
+    if (key === 'wheat') {
+      const h = 3 + grow * 20;
+      const n = 5;
+      for (let i = 0; i < n; i++) {
+        const dx = (i - (n - 1) / 2) * 2.9;
+        ctx.strokeStyle = grow > 0.72 ? col.ripe : col.leaf;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(p[0] + dx, p[1]);
+        ctx.quadraticCurveTo(p[0] + dx + sway * 0.4, p[1] - h * 0.6, p[0] + dx + sway, p[1] - h);
+        ctx.stroke();
+        if (grow > 0.7) {
+          ctx.fillStyle = col.ripe2;
+          ctx.beginPath();
+          ctx.ellipse(p[0] + dx + sway, p[1] - h, 1.7, 3.6, sway * 0.02, 0, TAU);
+          ctx.fill();
+        }
+      }
+    } else if (key === 'corn') {
+      const h = 6 + grow * 32;
+      ctx.strokeStyle = '#7ab63f';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(p[0], p[1]);
+      ctx.quadraticCurveTo(p[0] + sway * 0.5, p[1] - h * 0.6, p[0] + sway, p[1] - h);
+      ctx.stroke();
+      for (let i = 0; i < 3; i++) {
+        const yy = p[1] - h * (0.32 + i * 0.22);
+        const dir = i % 2 ? 1 : -1;
+        ctx.fillStyle = i % 2 ? '#6aa83a' : '#7dbb48';
+        ctx.beginPath();
+        ctx.moveTo(p[0] + sway * 0.4, yy);
+        ctx.quadraticCurveTo(p[0] + dir * 10, yy - 5, p[0] + dir * 13, yy - 10);
+        ctx.quadraticCurveTo(p[0] + dir * 6, yy - 3, p[0] + sway * 0.4, yy + 2);
+        ctx.fill();
+      }
+      if (grow > 0.6) {
+        ctx.fillStyle = col.ripe;
+        ctx.beginPath();
+        ctx.ellipse(p[0] + 3.4, p[1] - h * 0.55, 2.7, 5.4, 0.25, 0, TAU);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(180,130,20,.6)'; ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(p[0] + 2, p[1] - h * 0.55 - 4); ctx.lineTo(p[0] + 2, p[1] - h * 0.55 + 4);
+        ctx.stroke();
+      }
+    } else if (key === 'tomato') {
+      const h = 5 + grow * 17;
+      ctx.strokeStyle = '#8b6239'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0], p[1] - h * 0.9); ctx.stroke();
+      ctx.fillStyle = col.leaf;
+      for (let i = 0; i < 4; i++) {
+        const a = i * 1.9 + gx;
+        ctx.beginPath();
+        ctx.arc(p[0] + Math.cos(a) * 4.6, p[1] - h * 0.6 + Math.sin(a) * 2.2, 4.2 + grow * 2, 0, TAU);
+        ctx.fill();
+      }
+      ctx.fillStyle = shade('#63a83a', 1.14);
+      ctx.beginPath();
+      ctx.arc(p[0] + sway * 0.5, p[1] - h * 0.85, 4 + grow * 2.4, 0, TAU);
+      ctx.fill();
+      if (grow > 0.62) {
+        for (let i = 0; i < 4; i++) {
+          const a = i * 1.6 + gx * 3;
+          ctx.fillStyle = i % 2 ? col.ripe2 : col.ripe;
+          ctx.beginPath();
+          ctx.arc(p[0] + Math.cos(a) * 5.6, p[1] - h * 0.58 + Math.sin(a) * 3, 2.5, 0, TAU);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,.45)';
+          ctx.beginPath();
+          ctx.arc(p[0] + Math.cos(a) * 5.6 - 0.8, p[1] - h * 0.58 + Math.sin(a) * 3 - 0.8, 0.9, 0, TAU);
+          ctx.fill();
+        }
+      }
+    } else if (key === 'cotton') {
+      const h = 5 + grow * 14;
+      ctx.fillStyle = col.leaf;
+      for (let i = 0; i < 4; i++) {
+        const a = i * 1.6 + gy;
+        ctx.beginPath();
+        ctx.arc(p[0] + Math.cos(a) * 4.4, p[1] - h * 0.55 + Math.sin(a) * 2.2, 4 + grow * 1.8, 0, TAU);
+        ctx.fill();
+      }
+      if (grow > 0.58) {
+        for (let i = 0; i < 4; i++) {
+          const a = i * 1.6 + gx * 2;
+          ctx.fillStyle = i % 2 ? col.ripe2 : col.ripe;
+          ctx.beginPath();
+          ctx.arc(p[0] + Math.cos(a) * 5, p[1] - h * 0.72 + Math.sin(a) * 2.4, 2.6, 0, TAU);
+          ctx.fill();
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawPlot(i, plot, now, detail) {
+    const spot = PLOT_SPOTS[i];
+    const x = spot[0], y = spot[1];
+    const q = quad(x, y, 1, 1);
+    // حافة ترابية
+    fillPoly(quad(x - 0.02, y - 0.02, 1.04, 1.04), '#8a6039');
+    fillPoly(q, '#9a6c42');
+    const inner = quad(x + 0.07, y + 0.07, 0.86, 0.86);
+    fillPoly(inner, plot.c ? '#6d4a2c' : '#7d5535');
+    // خطوط الحرث
+    ctx.save();
+    poly(inner); ctx.clip();
+    for (let k = 1; k <= 4; k++) {
+      const t = k / 5;
+      const a = P(x + 0.07, y + 0.07 + 0.86 * t);
+      const b = P(x + 0.93, y + 0.07 + 0.86 * t);
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]);
+      ctx.strokeStyle = 'rgba(48,28,12,.35)';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(a[0], a[1] - 1.6); ctx.lineTo(b[0], b[1] - 1.6);
+      ctx.strokeStyle = 'rgba(190,150,110,.22)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+    ctx.restore();
+    strokePoly(q, 'rgba(60,38,18,.28)', 1.6);
+
+    if (plot.c) {
+      const clock = Date.now();
+      const t = clamp((clock - plot.at) / Math.max(1, plot.rd - plot.at), 0, 1);
+      const ready = clock >= plot.rd;
+      for (let ry = 0; ry < 3; ry++) {
+        for (let rx = 0; rx < 3; rx++) {
+          plantSprite(plot.c, x + 0.22 + rx * 0.28, y + 0.3 + ry * 0.26, t, now);
+        }
+      }
+      const c = P(x + 0.5, y + 0.5);
+      if (ready) {
+        const pulse = 0.5 + 0.5 * Math.sin(now / 430);
+        ctx.save();
+        ctx.globalAlpha = 0.30 + pulse * 0.32;
+        const gg = ctx.createRadialGradient(c[0], c[1] - 12, 2, c[0], c[1] - 12, 48);
+        gg.addColorStop(0, 'rgba(255,238,160,.95)');
+        gg.addColorStop(1, 'rgba(255,238,160,0)');
+        ctx.fillStyle = gg;
+        ctx.beginPath(); ctx.ellipse(c[0], c[1] - 12, 48, 27, 0, 0, TAU); ctx.fill();
+        ctx.restore();
+        checkBadge(c[0], c[1] - 48 - pulse * 3);
+      } else if (cam.z > 0.78) {
+        const left = plot.rd - clock;
+        ctx.font = '800 10px Cairo, Noto Sans Arabic, Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const txt = shortT(left);
+        const w = ctx.measureText(txt).width + 12;
+        ctx.fillStyle = 'rgba(16,30,18,.62)';
+        roundRect(c[0] - w / 2, c[1] - 40, w, 15, 7.5);
+        ctx.fill();
+        ctx.fillStyle = '#f6efd8';
+        ctx.fillText(txt, c[0], c[1] - 32);
+      }
+    } else if (detail) {
+      const c = P(x + 0.5, y + 0.5);
+      const pulse = 0.5 + 0.5 * Math.sin(now / 560 + i * 0.7);
+      ctx.save();
+      ctx.globalAlpha = 0.35 + pulse * 0.35;
+      ctx.strokeStyle = 'rgba(255,240,180,.9)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 6]);
+      ctx.lineDashOffset = -now / 60;
+      poly(quad(x + 0.2, y + 0.2, 0.6, 0.6));
+      ctx.stroke();
+      ctx.restore();
+      plusBadge(c[0], c[1] - 10);
+    }
+  }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function badge(x, y, txt, col, size) {
+    const r = size || 12;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,.35)';
+    ctx.shadowBlur = 8;
+    ctx.shadowOffsetY = 2;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+    ctx.fillStyle = '#fffdf5';
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = col || '#8ec93f';
+    ctx.stroke();
+    ctx.fillStyle = col || '#8ec93f';
+    ctx.font = '900 ' + Math.round(r * 1.2) + 'px Cairo, Noto Sans Arabic, Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(txt, x, y + 0.5);
+    ctx.restore();
+  }
+
+  function checkBadge(x, y) {
+    const r = 12;
+    ctx.save();
+    ctx.shadowColor = 'rgba(20,40,10,.35)';
+    ctx.shadowBlur = 8;
+    ctx.shadowOffsetY = 2;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU);
+    const g = ctx.createLinearGradient(x, y - r, x, y + r);
+    g.addColorStop(0, '#a8dd5a');
+    g.addColorStop(1, '#6fae2a');
+    ctx.fillStyle = g; ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x - 4.6, y + 0.2);
+    ctx.lineTo(x - 1.2, y + 4);
+    ctx.lineTo(x + 5, y - 4.2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function plusBadge(x, y) {
+    const r = 11;
+    ctx.save();
+    ctx.shadowColor = 'rgba(20,40,10,.3)';
+    ctx.shadowBlur = 7;
+    ctx.shadowOffsetY = 2;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU);
+    ctx.fillStyle = 'rgba(255,252,240,.94)';
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = '#7fae3a';
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x - 4.6, y); ctx.lineTo(x + 4.6, y);
+    ctx.moveTo(x, y - 4.6); ctx.lineTo(x, y + 4.6);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function iconBase(x, y, r) {
+    ctx.save();
+    ctx.shadowColor = 'rgba(20,40,10,.35)';
+    ctx.shadowBlur = 9;
+    ctx.shadowOffsetY = 2;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU);
+    ctx.fillStyle = '#fffdf5';
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = '#f0a63a';
+    ctx.stroke();
+  }
+
+  function breadBadge(x, y) {
+    iconBase(x, y, 13);
+    ctx.fillStyle = '#d99a52';
+    ctx.beginPath();
+    ctx.ellipse(x, y + 1, 7.5, 5.2, 0, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = '#e8b06b';
+    ctx.beginPath();
+    ctx.ellipse(x - 1, y - 1.4, 5.4, 3.2, 0, 0, TAU);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(140,85,30,.55)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x - 3, y - 1); ctx.lineTo(x - 1.6, y + 3);
+    ctx.moveTo(x + 0.4, y - 1); ctx.lineTo(x + 1.8, y + 3);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function eggBadge(x, y) {
+    iconBase(x, y, 12.5);
+    ctx.fillStyle = '#fdf7e8';
+    ctx.beginPath();
+    ctx.ellipse(x, y + 0.5, 5.4, 6.6, 0, 0, TAU);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(180,165,130,.8)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.9)';
+    ctx.beginPath();
+    ctx.ellipse(x - 1.6, y - 2, 1.6, 2.2, -0.3, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function alertBadge(x, y) {
+    ctx.save();
+    ctx.shadowColor = 'rgba(20,40,10,.35)';
+    ctx.shadowBlur = 9;
+    ctx.shadowOffsetY = 2;
+    ctx.beginPath(); ctx.arc(x, y, 12.5, 0, TAU);
+    const g = ctx.createLinearGradient(x, y - 12, x, y + 12);
+    g.addColorStop(0, '#f0684a');
+    g.addColorStop(1, '#cf3f28');
+    ctx.fillStyle = g; ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.fillStyle = '#fff';
+    ctx.font = '900 15px Cairo, Noto Sans Arabic, Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('!', x, y + 1);
+    ctx.restore();
+  }
+
+/* ==========================================================================
+   المباني والأشجار والحيوانات والديكور
+   ========================================================================== */
+
+  function facePt(U, V, u, v, H) {
+    return [lerp(U[0], V[0], u), lerp(U[1], V[1], u) - H * v];
+  }
+  function faceRect(U, V, u0, u1, v0, v1, H, col) {
+    fillPoly([
+      facePt(U, V, u0, v0, H), facePt(U, V, u1, v0, H),
+      facePt(U, V, u1, v1, H), facePt(U, V, u0, v1, H)
+    ], col);
+  }
+
+  function roofRows(pts, rows) {
+    ctx.save();
+    poly(pts); ctx.clip();
+    for (let i = 1; i <= rows; i++) {
+      const t = i / (rows + 1);
+      const a = [lerp(pts[0][0], pts[3][0], t), lerp(pts[0][1], pts[3][1], t)];
+      const b = [lerp(pts[1][0], pts[2][0], t), lerp(pts[1][1], pts[2][1], t)];
+      ctx.beginPath();
+      ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]);
+      ctx.strokeStyle = 'rgba(110,50,26,.17)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function prismWalls(x, y, w, h, wallH, col) {
+    const A = P(x, y), B = P(x + w, y), Cq = P(x + w, y + h), D = P(x, y + h);
+    fillPoly([D, Cq, up(Cq, wallH), up(D, wallH)], shade(col, 1.0));
+    fillPoly([Cq, B, up(B, wallH), up(Cq, wallH)], shade(col, 0.78));
+    // خط ظل عند الأرض
+    ctx.strokeStyle = 'rgba(40,25,10,.22)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(D[0], D[1]); ctx.lineTo(Cq[0], Cq[1]); ctx.lineTo(B[0], B[1]);
+    ctx.stroke();
+    return { A: A, B: B, C: Cq, D: D };
+  }
+
+  function gableRoof(x, y, w, h, wallH, roofH, roofCol, wallCol) {
+    const A = P(x, y), B = P(x + w, y), Cq = P(x + w, y + h), D = P(x, y + h);
+    const A1 = up(A, wallH), B1 = up(B, wallH), C1 = up(Cq, wallH), D1 = up(D, wallH);
+    const R1 = up(P(x, y + h / 2), wallH + roofH);
+    const R2 = up(P(x + w, y + h / 2), wallH + roofH);
+    // ظل السقف على الحوائط
+    ctx.save();
+    ctx.globalAlpha = 0.16;
+    fillPoly([A1, B1, C1, D1], '#3b2415');
+    ctx.restore();
+    fillPoly([A1, B1, R2, R1], shade(roofCol, 0.8));
+    roofRows([A1, B1, R2, R1], 3);
+    fillPoly([B1, C1, R2], shade(wallCol, 0.86));
+    fillPoly([D1, C1, R2, R1], roofCol);
+    roofRows([D1, C1, R2, R1], 4);
+    // حافة السقف
+    ctx.beginPath();
+    ctx.moveTo(D1[0], D1[1] + 2); ctx.lineTo(C1[0], C1[1] + 2); ctx.lineTo(B1[0], B1[1] + 2);
+    ctx.strokeStyle = shade(roofCol, 0.6); ctx.lineWidth = 3.4; ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(R1[0], R1[1]); ctx.lineTo(R2[0], R2[1]);
+    ctx.strokeStyle = shade(roofCol, 1.24); ctx.lineWidth = 2.6; ctx.stroke();
+    return { R1: R1, R2: R2, A1: A1, B1: B1, C1: C1, D1: D1 };
+  }
+
+  function chimney(px, py, h, col) {
+    fillPoly([[px - 5, py], [px + 5, py], [px + 5, py - h], [px - 5, py - h]], col);
+    fillPoly([[px - 5, py - h], [px + 5, py - h], [px + 7, py - h + 3], [px - 7, py - h + 3]], shade(col, 0.72));
+    fillPoly([[px - 5, py], [px, py + 2.5], [px, py - h + 2.5], [px - 5, py - h]], shade(col, 0.85));
+  }
+
+  function smoke(px, py, now, n) {
+    for (let i = 0; i < (n || 4); i++) {
+      const t = ((now / 1900) + i / (n || 4)) % 1;
+      const yy = py - t * 46;
+      const r = 4 + t * 12;
+      ctx.save();
+      ctx.globalAlpha = (1 - t) * 0.45;
+      ctx.fillStyle = '#f6f4ec';
+      ctx.beginPath();
+      ctx.arc(px + Math.sin(t * 5 + i) * 9, yy, r, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  /* ------------------------------- البيت ------------------------------- */
+  function drawHouse(b, now, detail) {
+    const wallH = 58, roofH = 36;
+    const A = P(b.x, b.y), B = P(b.x + b.w, b.y), Cq = P(b.x + b.w, b.y + b.h), D = P(b.x, b.y + b.h);
+    shadowEll((A[0] + Cq[0]) / 2 + 8, (A[1] + Cq[1]) / 2 + 12, 160, 56, 0.26);
+    const w = prismWalls(b.x, b.y, b.w, b.h, wallH, '#f4e6c6');
+    // قاعدة حجرية
+    faceRect(w.D, w.C, 0, 1, 0, 0.15, wallH, '#d6c7a6');
+    faceRect(w.C, w.B, 0, 1, 0, 0.15, wallH, '#b9aa8c');
+    // باب
+    faceRect(w.D, w.C, 0.40, 0.585, 0.0, 0.54, wallH, '#7d4f2a');
+    faceRect(w.D, w.C, 0.418, 0.567, 0.04, 0.50, wallH, '#a26c39');
+    ctx.fillStyle = '#e9d9b4';
+    ctx.beginPath();
+    const knob = facePt(w.D, w.C, 0.55, 0.28, wallH);
+    ctx.arc(knob[0], knob[1], 1.7, 0, TAU); ctx.fill();
+    // شبابيك بشيش
+    [0.13, 0.70].forEach((u) => {
+      faceRect(w.D, w.C, u - 0.025, u + 0.165, 0.30, 0.35, wallH, '#f7efd9');
+      faceRect(w.D, w.C, u, u + 0.14, 0.35, 0.585, wallH, '#6f9fba');
+      faceRect(w.D, w.C, u, u + 0.14, 0.35, 0.585, wallH, 'rgba(255,255,255,.18)');
+      faceRect(w.D, w.C, u - 0.025, u + 0.165, 0.585, 0.635, wallH, '#f7efd9');
+      // شيش أخضر
+      faceRect(w.D, w.C, u - 0.055, u - 0.025, 0.33, 0.60, wallH, '#6f9c5a');
+      faceRect(w.D, w.C, u + 0.165, u + 0.195, 0.33, 0.60, wallH, '#5d8749');
+    });
+    faceRect(w.C, w.B, 0.34, 0.49, 0.33, 0.58, wallH, '#3f6f86');
+    faceRect(w.C, w.B, 0.325, 0.505, 0.29, 0.335, wallH, '#e2d3b2');
+    // سطح
+    gableRoof(b.x, b.y, b.w, b.h, wallH, roofH, '#c9633f', '#f4e6c6');
+    const ch = P(b.x + b.w * 0.74, b.y + b.h * 0.3);
+    chimney(ch[0], ch[1] - wallH - roofH * 0.6, 26, '#b0563a');
+    if (detail) smoke(ch[0], ch[1] - wallH - roofH * 0.6 - 26, now, 3);
+    if (detail) {
+      // أصص ورد
+      for (let i = 0; i < 3; i++) {
+        const p = facePt(w.D, w.C, 0.05 + i * 0.085, 0, wallH);
+        ctx.fillStyle = '#b4763f';
+        ctx.beginPath(); ctx.ellipse(p[0], p[1] - 1, 4, 5, 0, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#c98a4d';
+        ctx.beginPath(); ctx.ellipse(p[0], p[1] - 4, 4, 2, 0, 0, TAU); ctx.fill();
+        ctx.fillStyle = ['#e8624b', '#f0a63a', '#e46a8b'][i];
+        for (let k = 0; k < 3; k++) {
+          ctx.beginPath();
+          ctx.arc(p[0] - 2 + k * 2, p[1] - 7 - (k % 2), 2.4, 0, TAU);
+          ctx.fill();
+        }
+      }
+      // برميل
+      barrel(P(b.x + b.w + 0.1, b.y + b.h - 0.35));
+    }
+  }
+
+  function barrel(p) {
+    ctx.fillStyle = '#a97747';
+    roundRect(p[0] - 8, p[1] - 20, 16, 20, 4); ctx.fill();
+    ctx.fillStyle = '#bd8b57';
+    roundRect(p[0] - 8, p[1] - 20, 7, 20, 4); ctx.fill();
+    ctx.fillStyle = '#8a5c33';
+    ctx.fillRect(p[0] - 8, p[1] - 15, 16, 2.4);
+    ctx.fillRect(p[0] - 8, p[1] - 6, 16, 2.4);
+    ctx.fillStyle = '#6f4a2a';
+    ctx.beginPath(); ctx.ellipse(p[0], p[1] - 20, 8, 3, 0, 0, TAU); ctx.fill();
+  }
+
+  /* ------------------------------ المخزن ------------------------------ */
+  function drawSilo(b, now, detail) {
+    const wallH = 64, roofH = 32;
+    const A = P(b.x, b.y), B = P(b.x + b.w, b.y), Cq = P(b.x + b.w, b.y + b.h), D = P(b.x, b.y + b.h);
+    shadowEll((A[0] + Cq[0]) / 2 + 8, (A[1] + Cq[1]) / 2 + 12, 158, 56, 0.26);
+    // صومعة معدنية خلفية (تُرسم قبل الجدران)
+    const sp = P(b.x + 0.42, b.y + 0.3);
+    const sr = 16;
+    ctx.save();
+    ctx.fillStyle = '#cdd5d8';
+    ctx.beginPath();
+    ctx.moveTo(sp[0] - sr, sp[1]);
+    ctx.lineTo(sp[0] - sr, sp[1] - 62);
+    ctx.quadraticCurveTo(sp[0], sp[1] - 78, sp[0] + sr, sp[1] - 62);
+    ctx.lineTo(sp[0] + sr, sp[1]);
+    ctx.ellipse(sp[0], sp[1], sr, sr * 0.5, 0, 0, Math.PI);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(140,155,160,.45)';
+    ctx.beginPath();
+    ctx.moveTo(sp[0] - sr, sp[1]);
+    ctx.lineTo(sp[0] - sr, sp[1] - 62);
+    ctx.quadraticCurveTo(sp[0] - sr * 0.4, sp[1] - 74, sp[0] - sr * 0.2, sp[1] - 74);
+    ctx.lineTo(sp[0] - sr * 0.2, sp[1]);
+    ctx.fill();
+    for (let i = 1; i < 5; i++) {
+      ctx.beginPath();
+      ctx.ellipse(sp[0], sp[1] - 62 + i * 12, sr, sr * 0.34, 0, 0, Math.PI);
+      ctx.strokeStyle = 'rgba(150,165,170,.6)'; ctx.lineWidth = 1.2; ctx.stroke();
+    }
+    ctx.fillStyle = '#b6c0c3';
+    ctx.beginPath(); ctx.ellipse(sp[0], sp[1] - 70, sr * 0.92, sr * 0.34, 0, 0, TAU); ctx.fill();
+    ctx.restore();
+
+    const w = prismWalls(b.x, b.y, b.w, b.h, wallH, '#b9523c');
+    // ألواح خشب
+    ctx.save();
+    poly([w.D, w.C, up(w.C, wallH), up(w.D, wallH)]); ctx.clip();
+    for (let i = 1; i < 7; i++) {
+      const a = facePt(w.D, w.C, i / 7, 0, wallH), bb = facePt(w.D, w.C, i / 7, 1, wallH);
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(bb[0], bb[1]);
+      ctx.strokeStyle = 'rgba(90,30,20,.20)'; ctx.lineWidth = 1.4; ctx.stroke();
+    }
+    ctx.restore();
+    // إطار أبيض
+    faceRect(w.D, w.C, 0, 1, 0.88, 1.0, wallH, '#f2e8d4');
+    faceRect(w.D, w.C, 0, 0.04, 0, 1, wallH, '#f2e8d4');
+    faceRect(w.D, w.C, 0.96, 1, 0, 1, wallH, '#f2e8d4');
+    faceRect(w.C, w.B, 0, 1, 0.88, 1.0, wallH, '#ddd0b6');
+    // باب X
+    faceRect(w.D, w.C, 0.31, 0.73, 0.0, 0.76, wallH, '#8d3b2b');
+    faceRect(w.D, w.C, 0.33, 0.71, 0.03, 0.73, wallH, '#a5462f');
+    ctx.strokeStyle = '#f2e8d4'; ctx.lineWidth = 3.2;
+    let p1 = facePt(w.D, w.C, 0.34, 0.05, wallH), p2 = facePt(w.D, w.C, 0.70, 0.71, wallH);
+    ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
+    p1 = facePt(w.D, w.C, 0.70, 0.05, wallH); p2 = facePt(w.D, w.C, 0.34, 0.71, wallH);
+    ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
+    gableRoof(b.x, b.y, b.w, b.h, wallH, roofH, '#7a6752', '#b9523c');
+    if (detail) {
+      const hb = P(b.x + b.w + 0.25, b.y + 0.55);
+      for (let i = 0; i < 2; i++) {
+        ctx.fillStyle = i ? '#dcb352' : '#e8c162';
+        roundRect(hb[0] - 11, hb[1] - i * 12 - 10, 22, 11, 4); ctx.fill();
+        ctx.strokeStyle = 'rgba(140,100,30,.45)'; ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(hb[0] - 7, hb[1] - i * 12 - 10); ctx.lineTo(hb[0] - 7, hb[1] - i * 12 + 1);
+        ctx.moveTo(hb[0] + 7, hb[1] - i * 12 - 10); ctx.lineTo(hb[0] + 7, hb[1] - i * 12 + 1);
+        ctx.stroke();
+      }
+    }
+  }
+
+  /* ------------------------------ المخبز ------------------------------ */
+  function drawBakery(b, now, detail) {
+    const wallH = 52, roofH = 30;
+    const A = P(b.x, b.y), B = P(b.x + b.w, b.y), Cq = P(b.x + b.w, b.y + b.h), D = P(b.x, b.y + b.h);
+    shadowEll((A[0] + Cq[0]) / 2 + 6, (A[1] + Cq[1]) / 2 + 10, 138, 48, 0.26);
+    const w = prismWalls(b.x, b.y, b.w, b.h, wallH, '#f6e8c8');
+    faceRect(w.D, w.C, 0, 1, 0, 0.13, wallH, '#d0bd99');
+    faceRect(w.C, w.B, 0, 1, 0, 0.13, wallH, '#b4a486');
+    // نافذة عرض
+    faceRect(w.D, w.C, 0.28, 0.72, 0.10, 0.50, wallH, '#7a4c26');
+    faceRect(w.D, w.C, 0.30, 0.70, 0.13, 0.47, wallH, '#ffd98a');
+    // خبز في الواجهة
+    if (detail) {
+      for (let i = 0; i < 4; i++) {
+        const p = facePt(w.D, w.C, 0.36 + i * 0.09, 0.22, wallH);
+        ctx.fillStyle = i % 2 ? '#c98a45' : '#e0a35c';
+        ctx.beginPath(); ctx.ellipse(p[0], p[1], 4.4, 3, 0, 0, TAU); ctx.fill();
+      }
+    }
+    // مظلة مخططة فوق النافذة
+    for (let i = 0; i < 6; i++) {
+      faceRect(w.D, w.C, 0.28 + i * 0.074, 0.354 + i * 0.074, 0.52, 0.66, wallH, i % 2 ? '#f8f1de' : '#d8553d');
+    }
+    // باب
+    faceRect(w.C, w.B, 0.30, 0.48, 0, 0.56, wallH, '#7d4f2a');
+    faceRect(w.C, w.B, 0.318, 0.462, 0.03, 0.52, wallH, '#a26c39');
+    gableRoof(b.x, b.y, b.w, b.h, wallH, roofH, '#cd6642', '#f6e8c8');
+    const ch = P(b.x + b.w * 0.76, b.y + b.h * 0.28);
+    chimney(ch[0], ch[1] - wallH - roofH * 0.6, 30, '#b0563a');
+    if (detail) smoke(ch[0], ch[1] - wallH - roofH * 0.6 - 30, now, 4);
+    const sign = facePt(w.D, w.C, 0.5, 0.80, wallH);
+    ctx.save();
+    ctx.fillStyle = '#7d4f2a';
+    roundRect(sign[0] - 27, sign[1] - 9, 54, 19, 6); ctx.fill();
+    ctx.fillStyle = '#ffe9b0';
+    ctx.font = '900 11px Cairo, Noto Sans Arabic, Segoe UI, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('مخبز', sign[0], sign[1] + 1);
+    ctx.restore();
+  }
+
+  /* ------------------------------ السوق ------------------------------ */
+  function drawMarket(b, now, detail) {
+    const wallH = 30;
+    const A = P(b.x, b.y), B = P(b.x + b.w, b.y), Cq = P(b.x + b.w, b.y + b.h), D = P(b.x, b.y + b.h);
+    shadowEll((A[0] + Cq[0]) / 2 + 6, (A[1] + Cq[1]) / 2 + 8, 128, 44, 0.24);
+    // أعمدة
+    const posts = [[0.12, 0.12], [b.w - 0.12, 0.12], [b.w - 0.12, b.h - 0.12], [0.12, b.h - 0.12]];
+    posts.forEach((po) => {
+      const g = P(b.x + po[0], b.y + po[1]);
+      ctx.fillStyle = '#a97747';
+      ctx.fillRect(g[0] - 2.2, g[1] - 66, 4.4, 66);
+      ctx.fillStyle = '#bd8b57';
+      ctx.fillRect(g[0] - 2.2, g[1] - 66, 1.8, 66);
+    });
+    // مظلة
+    const c1 = up(P(b.x + 0.06, b.y + 0.06), 64);
+    const c2 = up(P(b.x + b.w - 0.06, b.y + 0.06), 64);
+    const c3 = up(P(b.x + b.w - 0.06, b.y + b.h - 0.06), 64);
+    const c4 = up(P(b.x + 0.06, b.y + b.h - 0.06), 64);
+    fillPoly([c1, c2, c3, c4], '#f8eed4');
+    ctx.save();
+    poly([c1, c2, c3, c4]); ctx.clip();
+    ctx.strokeStyle = 'rgba(213,83,60,.92)';
+    ctx.lineWidth = 9;
+    for (let i = 0; i < 6; i++) {
+      const t = (i + 0.5) / 6;
+      const a = [lerp(c1[0], c2[0], t), lerp(c1[1], c2[1], t)];
+      const bb = [lerp(c4[0], c3[0], t), lerp(c4[1], c3[1], t)];
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(bb[0], bb[1]); ctx.stroke();
+    }
+    ctx.restore();
+    strokePoly([c1, c2, c3, c4], 'rgba(150,110,70,.5)', 1.4);
+    // كسوة مهدلة على الحافتين الأماميتين
+    const drop = 9;
+    fillPoly([c4, c3, [c3[0], c3[1] + drop], [c4[0], c4[1] + drop]], '#f3e5c6');
+    fillPoly([c3, c2, [c2[0], c2[1] + drop], [c3[0], c3[1] + drop]], '#dcd0b4');
+    // كاونتر
+    const w = prismWalls(b.x + 0.12, b.y + 0.12, b.w - 0.24, b.h - 0.24, wallH, '#c08c52');
+    faceRect(w.D, w.C, 0, 1, 0.55, 0.75, wallH, '#d9a469');
+    // صناديق خضار
+    if (detail) {
+      const spots = [[0.2, 0.62], [0.46, 0.58], [0.72, 0.64]];
+      spots.forEach((sp, i) => {
+        const p = facePt(w.D, w.C, sp[0], sp[1], wallH);
+        ctx.fillStyle = '#b98a52';
+        roundRect(p[0] - 9, p[1] - 8, 18, 13, 3); ctx.fill();
+        ctx.fillStyle = '#a5763f';
+        roundRect(p[0] - 9, p[1] - 8, 18, 4, 2); ctx.fill();
+        ctx.fillStyle = ['#e0402f', '#f0a63a', '#7fb04a'][i];
+        for (let k = 0; k < 5; k++) {
+          ctx.beginPath();
+          ctx.arc(p[0] - 6 + (k % 3) * 6, p[1] - 10 - Math.floor(k / 3) * 4, 3, 0, TAU);
+          ctx.fill();
+        }
+      });
+    }
+    // لافتة
+    const sign = up(P(b.x + b.w / 2, b.y + b.h), 88);
+    ctx.save();
+    ctx.fillStyle = '#7d4f2a';
+    roundRect(sign[0] - 26, sign[1] - 10, 52, 20, 7); ctx.fill();
+    ctx.fillStyle = '#ffe9b0';
+    ctx.font = '900 11px Cairo, Noto Sans Arabic, Segoe UI, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('السوق', sign[0], sign[1] + 1);
+    ctx.restore();
+  }
+
+  /* ------------------------------- البئر ------------------------------- */
+  function drawWell(b, now, detail) {
+    const c = P(b.x + 0.5, b.y + 0.5);
+    shadowEll(c[0] + 2, c[1] + 7, 46, 20, 0.24);
+    // جسم حجري
+    ctx.fillStyle = '#d3c9b1';
+    ctx.beginPath(); ctx.ellipse(c[0], c[1] - 16, 24, 12, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#bdb198';
+    ctx.beginPath();
+    ctx.moveTo(c[0] - 24, c[1] - 16);
+    ctx.lineTo(c[0] - 24, c[1] - 2);
+    ctx.ellipse(c[0], c[1] - 2, 24, 12, 0, Math.PI, 0, true);
+    ctx.lineTo(c[0] + 24, c[1] - 16);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(120,110,90,.35)'; ctx.lineWidth = 1;
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath();
+      ctx.ellipse(c[0], c[1] - 14 + i * 4, 24, 11, 0, 0, Math.PI);
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#3f7f96';
+    ctx.beginPath(); ctx.ellipse(c[0], c[1] - 16, 17, 8, 0, 0, TAU); ctx.fill();
+    // أعمدة وسقف
+    ctx.fillStyle = '#a97747';
+    ctx.fillRect(c[0] - 21, c[1] - 56, 3.6, 40);
+    ctx.fillRect(c[0] + 17, c[1] - 56, 3.6, 40);
+    fillPoly([[c[0] - 30, c[1] - 54], [c[0] + 30, c[1] - 54], [c[0] + 21, c[1] - 70], [c[0] - 21, c[1] - 70]], '#c9633f');
+    fillPoly([[c[0] - 30, c[1] - 54], [c[0] + 30, c[1] - 54], [c[0] + 30, c[1] - 51], [c[0] - 30, c[1] - 51]], '#a04c2e');
+    ctx.strokeStyle = '#8b5a30'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(c[0] - 17, c[1] - 52); ctx.lineTo(c[0] + 17, c[1] - 52); ctx.stroke();
+    ctx.fillStyle = '#8b5a30';
+    roundRect(c[0] - 5, c[1] - 44, 10, 9, 2); ctx.fill();
+  }
+
+  /* ------------------------------ الحظيرة ------------------------------ */
+  function drawPen(b, now, detail) {
+    const x0 = b.x, y0 = b.y, x1 = b.x + b.w, y1 = b.y + b.h;
+    const q = quad(x0, y0, b.w, b.h);
+    fillPoly(q, '#cdb389');
+    ctx.save();
+    poly(q); ctx.clip();
+    for (let i = 0; i < 14; i++) {
+      const a = P(x0 + hash(i, 3) * b.w, y0 + hash(i, 7) * b.h);
+      ctx.strokeStyle = 'rgba(150,120,80,.22)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.ellipse(a[0], a[1], 9, 4, 0, 0, TAU); ctx.stroke();
+    }
+    ctx.restore();
+    strokePoly(q, 'rgba(120,95,60,.3)', 1.6);
+    // السور البعيد
+    fenceLine(x0, y0, x1, y0);
+    fenceLine(x0, y0, x0, y1);
+    // الحيوانات
+    const t = now / 1000;
+    const animals = [
+      { k: 'buffalo', x: x0 + 1.6, y: y0 + 1.05, s: 1.05, ph: 0 },
+      { k: 'cow', x: x0 + 0.72, y: y0 + 1.8, s: 0.95, ph: 1.2 },
+      { k: 'goat', x: x0 + 2.28, y: y0 + 1.9, s: 0.8, ph: 2.4 },
+      { k: 'sheep', x: x0 + 0.62, y: y0 + 0.62, s: 0.85, ph: 3.6 },
+      { k: 'hen', x: x0 + 1.4, y: y0 + 2.4, s: 0.85, ph: 4.4 },
+      { k: 'hen', x: x0 + 1.95, y: y0 + 2.55, s: 0.78, ph: 5.1 }
+    ];
+    animals.forEach((a) => {
+      const wob = Math.sin(t * 0.7 + a.ph) * 0.06;
+      const p = P(a.x + wob, a.y + Math.cos(t * 0.5 + a.ph) * 0.05);
+      drawAnimal(a.k, p[0], p[1], a.s, t + a.ph);
+    });
+    // بالات قش
+    const hp = P(x0 + 2.4, y0 + 0.42);
+    for (let i = 0; i < 2; i++) {
+      ctx.fillStyle = i ? '#d8ae4e' : '#e6bd5f';
+      roundRect(hp[0] - 11, hp[1] - i * 11 - 9, 22, 11, 4); ctx.fill();
+      ctx.strokeStyle = 'rgba(140,100,30,.45)'; ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(hp[0] - 7, hp[1] - i * 11 - 9); ctx.lineTo(hp[0] - 7, hp[1] - i * 11 + 2);
+      ctx.moveTo(hp[0] + 7, hp[1] - i * 11 - 9); ctx.lineTo(hp[0] + 7, hp[1] - i * 11 + 2);
+      ctx.stroke();
+    }
+    // السور الأمامي (فوق الحيوانات)
+    fenceLine(x0, y1, x1, y1);
+    fenceLine(x1, y0, x1, y1);
+  }
+
+  function fenceLine(x1, y1, x2, y2) {
+    const a = P(x1, y1), b = P(x2, y2);
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const n = Math.max(1, Math.round(len / 26));
+    for (let i = 0; i <= n; i++) {
+      const t = i / n;
+      const px = lerp(a[0], b[0], t), py = lerp(a[1], b[1], t);
+      ctx.fillStyle = '#9a6b3c';
+      ctx.fillRect(px - 1.8, py - 19, 3.6, 20);
+      ctx.fillStyle = '#b07f4a';
+      ctx.fillRect(px - 1.8, py - 19, 1.5, 20);
+    }
+    for (let r = 0; r < 2; r++) {
+      const yy = -7 - r * 7;
+      ctx.strokeStyle = r ? '#a97747' : '#bd8e58';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.moveTo(a[0], a[1] + yy); ctx.lineTo(b[0], b[1] + yy);
+      ctx.stroke();
+    }
+  }
+
+  /* ------------------------------ حيوانات ------------------------------ */
+  function drawAnimal(kind, x, y, s, t) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    shadowEll(0, 2, 18, 7, 0.22);
+    if (kind === 'buffalo') {
+      ctx.fillStyle = '#4b4a52';
+      ctx.beginPath(); ctx.ellipse(0, -14, 17, 9.5, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#3f3e46';
+      ctx.beginPath(); ctx.ellipse(-14, -16, 7, 6.2, 0, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#efe6cd'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(-17, -19); ctx.quadraticCurveTo(-23, -22, -20, -13); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-12, -20); ctx.quadraticCurveTo(-7, -25, -8, -17); ctx.stroke();
+      ctx.fillStyle = '#42414a';
+      [-10, -3, 6, 12].forEach((dx) => ctx.fillRect(dx, -6, 2.8, 8));
+      ctx.strokeStyle = '#42414a'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(16, -15); ctx.lineTo(19, -6); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.14)';
+      ctx.beginPath(); ctx.ellipse(2, -19, 9, 4, -0.1, 0, TAU); ctx.fill();
+    } else if (kind === 'cow') {
+      ctx.fillStyle = '#fbf8f1';
+      ctx.beginPath(); ctx.ellipse(0, -13, 14.5, 8, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#3a3a3f';
+      ctx.beginPath(); ctx.ellipse(-4, -15, 4.8, 3.8, 0.3, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(6, -11, 3.6, 2.9, -0.2, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#fbf8f1';
+      ctx.beginPath(); ctx.ellipse(-13, -15, 5.6, 5, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#e0b0a2';
+      ctx.beginPath(); ctx.ellipse(-16, -13, 2.8, 2.3, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#fbf8f1';
+      [-8, -2, 5, 9].forEach((dx) => ctx.fillRect(dx, -6, 2.6, 7));
+    } else if (kind === 'goat') {
+      ctx.fillStyle = '#c9a97e';
+      ctx.beginPath(); ctx.ellipse(0, -11, 11.5, 6.6, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#b99a70';
+      ctx.beginPath(); ctx.ellipse(-11, -13, 4.6, 4.2, 0, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#e6ddc4'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(-12, -16); ctx.quadraticCurveTo(-16, -20, -13, -23); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-9, -16); ctx.quadraticCurveTo(-6, -21, -8, -23); ctx.stroke();
+      ctx.fillStyle = '#b99a70';
+      [-6, -1, 4, 8].forEach((dx) => ctx.fillRect(dx, -5, 2.4, 6));
+    } else if (kind === 'sheep') {
+      ctx.fillStyle = '#f6f3e8';
+      [[-6, -13, 6], [2, -14, 6.6], [8, -12, 5.4], [-1, -9, 6]].forEach((c) => {
+        ctx.beginPath(); ctx.arc(c[0], c[1], c[2], 0, TAU); ctx.fill();
+      });
+      ctx.fillStyle = '#57534b';
+      ctx.beginPath(); ctx.ellipse(-12, -13, 3.8, 3.6, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#4a463f';
+      [-6, -1, 4, 8].forEach((dx) => ctx.fillRect(dx, -5, 2.4, 5));
+    } else if (kind === 'hen') {
+      ctx.fillStyle = '#f8f4e8';
+      ctx.beginPath(); ctx.ellipse(0, -7, 6.4, 5.4, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(-5.5, -11, 3.2, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#d8483a';
+      ctx.beginPath(); ctx.arc(-5.5, -14.4, 1.9, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#e8a83a';
+      ctx.beginPath(); ctx.moveTo(-8.6, -11); ctx.lineTo(-11.8, -10); ctx.lineTo(-8.6, -9.2); ctx.fill();
+      ctx.strokeStyle = '#e8a83a'; ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, -2.5); ctx.lineTo(-1, 1);
+      ctx.moveTo(3, -2.5); ctx.lineTo(2, 1);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /* ------------------------------- أشجار ------------------------------- */
+  function drawTree(t, now, detail) {
+    const p = P(t.x + 0.5, t.y + 0.5);
+    const sway = Math.sin(now / 1300 + t.x * 2 + t.y) * 0.02;
+    shadowEll(p[0] + 8, p[1] + 3, 42, 17, 0.22);
+    if (t.t === 'palm') {
+      ctx.save();
+      ctx.translate(p[0], p[1]);
+      ctx.beginPath();
+      ctx.moveTo(-6, 0);
+      ctx.quadraticCurveTo(-2, -36, 4, -64);
+      ctx.lineTo(11, -63);
+      ctx.quadraticCurveTo(6, -36, 3, 0);
+      ctx.closePath();
+      ctx.fillStyle = '#ad8952';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(120,90,50,.45)'; ctx.lineWidth = 1;
+      for (let i = 1; i < 6; i++) {
+        const yy = -i * 10.5;
+        ctx.beginPath(); ctx.moveTo(-4.6 + i * 0.6, yy); ctx.lineTo(4.4 + i * 0.8, yy - 1.4); ctx.stroke();
+      }
+      const cx = 6, cy = -66;
+      for (let i = 0; i < 8; i++) {
+        const a = -Math.PI + i * (Math.PI / 7) + sway;
+        const len = 27 + (i % 2) * 7;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.quadraticCurveTo(cx + Math.cos(a) * len * 0.6, cy + Math.sin(a) * len * 0.5 - 9,
+          cx + Math.cos(a) * len, cy + Math.sin(a) * len * 0.62 + 7);
+        ctx.quadraticCurveTo(cx + Math.cos(a) * len * 0.5, cy + Math.sin(a) * len * 0.4 + 4, cx, cy + 2);
+        ctx.fillStyle = i % 2 ? '#4f9c3a' : '#5cae42';
+        ctx.fill();
+      }
+      ctx.fillStyle = '#d29a3a';
+      for (let i = 0; i < 5; i++) {
+        ctx.beginPath();
+        ctx.arc(cx + 2 + (i % 3) * 4, cy + 7 + Math.floor(i / 3) * 5, 2.2, 0, TAU);
+        ctx.fill();
+      }
+      ctx.restore();
+      return;
+    }
+    if (t.t === 'sugar') {
+      ctx.save();
+      ctx.translate(p[0], p[1]);
+      for (let i = 0; i < 6; i++) {
+        const dx = (i - 2.5) * 5;
+        const h = 46 + (i % 2) * 14;
+        ctx.strokeStyle = i % 2 ? '#7fb04a' : '#8cbc55';
+        ctx.lineWidth = 3.4;
+        ctx.beginPath();
+        ctx.moveTo(dx, 0);
+        ctx.quadraticCurveTo(dx + 4, -h * 0.6, dx + 8 + sway * 30, -h);
+        ctx.stroke();
+        ctx.strokeStyle = '#6a9c3c'; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(dx + 3, -h * 0.55);
+        ctx.quadraticCurveTo(dx + 16, -h * 0.78, dx + 23, -h * 0.55);
+        ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
+    if (t.t === 'bush') {
+      ctx.save();
+      ctx.translate(p[0], p[1]);
+      [[-9, -9, 9], [4, -10, 10], [-2, -17, 9.5]].forEach((c, i) => {
+        ctx.fillStyle = ['#5fa63f', '#6db84a', '#7cc456'][i];
+        ctx.beginPath(); ctx.arc(c[0], c[1], c[2], 0, TAU); ctx.fill();
+      });
+      ctx.fillStyle = 'rgba(255,255,255,.16)';
+      ctx.beginPath(); ctx.arc(-3, -19, 5, 0, TAU); ctx.fill();
+      ctx.restore();
+      return;
+    }
+    // شجرة فاكهة
+    ctx.save();
+    ctx.translate(p[0], p[1]);
+    ctx.fillStyle = '#8b6239';
+    ctx.beginPath();
+    ctx.moveTo(-4.5, 0); ctx.lineTo(-3, -24); ctx.lineTo(3, -24); ctx.lineTo(4.5, 0);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(90,60,30,.35)';
+    ctx.beginPath();
+    ctx.moveTo(1, 0); ctx.lineTo(1.5, -24); ctx.lineTo(4.5, -24); ctx.lineTo(4.5, 0);
+    ctx.closePath(); ctx.fill();
+    const blobs = [[0, -37, 20], [-15, -29, 14], [15, -29, 14], [0, -50, 15]];
+    blobs.forEach((c, i) => {
+      ctx.fillStyle = ['#4f9c3a', '#5aab41', '#67ba4a', '#74c654'][i];
+      ctx.beginPath();
+      ctx.arc(c[0] + sway * 20, c[1], c[2], 0, TAU);
+      ctx.fill();
+    });
+    ctx.fillStyle = 'rgba(255,255,255,.15)';
+    ctx.beginPath();
+    ctx.arc(-5 + sway * 20, -52, 8, 0, TAU); ctx.fill();
+    if (detail) {
+      const col = t.c === 'orange' ? '#f0902a' : '#d8402f';
+      for (let i = 0; i < 8; i++) {
+        const a = hash(t.x * 3 + i, t.y * 5 + i) * TAU;
+        const r = 12 + hash(t.x + i, t.y + i) * 15;
+        const fx = Math.cos(a) * r + sway * 20, fy = -35 + Math.sin(a) * r * 0.62;
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(fx, fy, 2.9, 0, TAU); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.45)';
+        ctx.beginPath(); ctx.arc(fx - 0.9, fy - 1, 1, 0, TAU); ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  /* ------------------------- ديكور إضافي ------------------------- */
+  function drawScarecrow(gx, gy) {
+    const p = P(gx, gy);
+    ctx.save();
+    ctx.translate(p[0], p[1]);
+    shadowEll(0, 2, 16, 6, 0.2);
+    ctx.fillStyle = '#9a6b3c';
+    ctx.fillRect(-1.6, -34, 3.2, 34);
+    ctx.fillRect(-13, -26, 26, 3);
+    ctx.fillStyle = '#c9553d';
+    ctx.beginPath();
+    ctx.moveTo(-10, -30); ctx.lineTo(10, -30); ctx.lineTo(6, -16); ctx.lineTo(-6, -16);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#e8c48a';
+    ctx.beginPath(); ctx.arc(0, -38, 6.4, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#7d5a2e';
+    ctx.beginPath();
+    ctx.moveTo(-9, -41); ctx.lineTo(9, -41); ctx.lineTo(6, -45); ctx.lineTo(-6, -45);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#3b2a14';
+    ctx.beginPath(); ctx.arc(-2.4, -39, 1.1, 0, TAU); ctx.arc(2.4, -39, 1.1, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawTruck(gx, gy, now) {
+    const p = P(gx, gy);
+    ctx.save();
+    ctx.translate(p[0], p[1]);
+    shadowEll(0, 2, 34, 12, 0.26);
+    // صندوق
+    ctx.fillStyle = '#4e8fa8';
+    roundRect(-26, -26, 32, 16, 3); ctx.fill();
+    ctx.fillStyle = '#427e95';
+    roundRect(-26, -14, 32, 5, 2); ctx.fill();
+    // كابينة
+    ctx.fillStyle = '#5ba0b8';
+    roundRect(6, -30, 20, 20, 4); ctx.fill();
+    ctx.fillStyle = '#bfe3ee';
+    roundRect(10, -27, 13, 9, 3); ctx.fill();
+    ctx.fillStyle = '#427e95';
+    roundRect(6, -13, 20, 4, 2); ctx.fill();
+    // كراتين
+    ctx.fillStyle = '#c99a5a';
+    roundRect(-22, -33, 12, 8, 2); ctx.fill();
+    roundRect(-9, -32, 10, 7, 2); ctx.fill();
+    // عجل
+    ctx.fillStyle = '#2f3438';
+    [[-20, -10], [-8, -10], [16, -10]].forEach((w) => {
+      ctx.beginPath(); ctx.ellipse(w[0], w[1], 6, 5, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#565d61';
+      ctx.beginPath(); ctx.ellipse(w[0], w[1], 2.6, 2.2, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#2f3438';
+    });
+    ctx.restore();
+  }
+
+  function drawReeds(gx, gy, now) {
+    const p = P(gx, gy);
+    const s = Math.sin(now / 900 + gx) * 1.6;
+    ctx.strokeStyle = '#5f9440';
+    ctx.lineWidth = 1.8;
+    for (let i = 0; i < 5; i++) {
+      const dx = (i - 2) * 3.4;
+      const h = 14 + (i % 3) * 5;
+      ctx.beginPath();
+      ctx.moveTo(p[0] + dx, p[1]);
+      ctx.quadraticCurveTo(p[0] + dx + s * 0.4, p[1] - h * 0.6, p[0] + dx + s, p[1] - h);
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#8a6b3a';
+    ctx.beginPath();
+    ctx.ellipse(p[0] + s, p[1] - 16, 2, 4, s * 0.03, 0, TAU);
+    ctx.fill();
+  }
+
+
+  function drawHaystack(gx, gy) {
+    const p = P(gx, gy);
+    ctx.save();
+    ctx.translate(p[0], p[1]);
+    shadowEll(2, 2, 22, 9, 0.2);
+    ctx.fillStyle = '#dcb352';
+    ctx.beginPath(); ctx.ellipse(0, -8, 17, 13, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#e8c162';
+    ctx.beginPath(); ctx.ellipse(-2, -12, 13, 9, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(150,110,30,.45)'; ctx.lineWidth = 1;
+    for (let i = 0; i < 5; i++) {
+      ctx.beginPath();
+      ctx.arc(0, -8, 6 + i * 2.4, 0.3, 2.6);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawCrates(gx, gy) {
+    const p = P(gx, gy);
+    ctx.save();
+    ctx.translate(p[0], p[1]);
+    shadowEll(1, 2, 18, 7, 0.18);
+    const one = (dx, dy, w, h) => {
+      ctx.fillStyle = '#c08c52';
+      roundRect(dx, dy, w, h, 2.5); ctx.fill();
+      ctx.strokeStyle = 'rgba(120,80,40,.45)'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(dx + 2, dy + h * 0.5); ctx.lineTo(dx + w - 2, dy + h * 0.5);
+      ctx.stroke();
+    };
+    one(-13, -11, 14, 11);
+    one(1, -11, 12, 11);
+    one(-7, -21, 14, 11);
+    ctx.restore();
+  }
+
+
+  function drawWorkshop(b, now, detail) {
+    const isOil = b.cfg === 'oil';
+    const wallCol = isOil ? '#eee0bd' : '#f3e8d2';
+    const roofCol = isOil ? '#b9543a' : '#6f6357';
+    const wallH = 52, roofH = 28;
+    const A = P(b.x, b.y), B = P(b.x + b.w, b.y), Cq = P(b.x + b.w, b.y + b.h), D = P(b.x, b.y + b.h);
+    shadowEll((A[0] + Cq[0]) / 2 + 6, (A[1] + Cq[1]) / 2 + 10, 140, 48, 0.26);
+    const w = prismWalls(b.x, b.y, b.w, b.h, wallH, wallCol);
+    faceRect(w.D, w.C, 0, 1, 0, 0.13, wallH, shade(wallCol, 0.88));
+    faceRect(w.C, w.B, 0, 1, 0, 0.13, wallH, shade(wallCol, 0.76));
+    // باب
+    faceRect(w.D, w.C, 0.34, 0.58, 0, 0.56, wallH, '#7d4f2a');
+    faceRect(w.D, w.C, 0.355, 0.565, 0.03, 0.52, wallH, '#a26c39');
+    // نافذة على الوجه التاني
+    faceRect(w.C, w.B, 0.28, 0.52, 0.34, 0.60, wallH, '#6f9fba');
+    faceRect(w.C, w.B, 0.265, 0.535, 0.30, 0.34, wallH, shade(wallCol, 0.9));
+    if (isOil) {
+      // حجر عصر
+      const st = P(b.x + 1.55, b.y + 0.45);
+      ctx.fillStyle = '#cfc5ae';
+      ctx.beginPath(); ctx.ellipse(st[0], st[1] - 6, 13, 13, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#b0a48b';
+      ctx.beginPath(); ctx.ellipse(st[0], st[1] - 6, 5, 5, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#9a6b3c';
+      ctx.fillRect(st[0] - 1.6, st[1] - 6, 3.2, 14);
+    } else {
+      // لفافات قماش
+      const rp = P(b.x + 1.55, b.y + 0.5);
+      const cols = ['#e8ddc4', '#b9c8d8', '#d9b9b0'];
+      cols.forEach((c, i) => {
+        ctx.fillStyle = c;
+        roundRect(rp[0] - 10 + i * 2, rp[1] - 8 - i * 9, 20, 9, 4); ctx.fill();
+        ctx.strokeStyle = 'rgba(140,130,110,.4)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(rp[0] - 8 + i * 2, rp[1] - 8 - i * 9); ctx.lineTo(rp[0] - 8 + i * 2, rp[1] + 1 - i * 9); ctx.stroke();
+      });
+    }
+    gableRoof(b.x, b.y, b.w, b.h, wallH, roofH, roofCol, wallCol);
+    const ch = P(b.x + b.w * 0.78, b.y + b.h * 0.26);
+    chimney(ch[0], ch[1] - wallH - roofH * 0.6, 26, '#b0563a');
+    if (detail) smoke(ch[0], ch[1] - wallH - roofH * 0.6 - 26, now, 3);
+    const sign = facePt(w.D, w.C, 0.5, 0.78, wallH);
+    ctx.save();
+    ctx.fillStyle = '#7d4f2a';
+    roundRect(sign[0] - 30, sign[1] - 9, 60, 19, 6); ctx.fill();
+    ctx.fillStyle = '#ffe9b0';
+    ctx.font = '900 11px Cairo, Noto Sans Arabic, Segoe UI, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(isOil ? 'معصرة' : 'غزل', sign[0], sign[1] + 1);
+    ctx.restore();
+  }
+
+/* ==========================================================================
+   الكاميرا والرسم العام
+   ========================================================================== */
+
+  const PATHS = buildPath();
+  const WATER = buildWater();
+  const particles = [];
+
+  function pop(gx, gy, txt) {
+    const p = P(gx, gy);
+    particles.push({ x: p[0], y: p[1] - 30, txt: txt, t0: performance.now(), dur: 1100 });
+  }
+
+  function drawParticles(now) {
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const q = particles[i];
+      const t = (now - q.t0) / q.dur;
+      if (t >= 1) { particles.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = 1 - t * t;
+      ctx.font = '900 18px Cairo, Noto Sans Arabic, Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(0,0,0,.25)';
+      ctx.fillText(q.txt, q.x + 1, q.y - t * 34 + 1);
+      ctx.fillStyle = '#fffbe8';
+      ctx.fillText(q.txt, q.x, q.y - t * 34);
+      ctx.restore();
+    }
+  }
+
+  function worldRect() {
+    const x0 = (-VW / 2 - cam.x) / cam.z + ORX, x1 = (VW / 2 - cam.x) / cam.z + ORX;
+    const y0 = (-VH / 2 - cam.y) / cam.z + ORY, y1 = (VH / 2 - cam.y) / cam.z + ORY;
+    return [x0 - 80, x1 + 80, y0 - 120, y1 + 140];
+  }
+
+  const OBJECTS = [];
+  function buildObjects() {
+    OBJECTS.length = 0;
+    TREES.forEach((t) => {
+      OBJECTS.push({ d: (t.x + 1) + (t.y + 1) + 0.2, f: (n, dt) => drawTree(t, n, dt) });
+    });
+    BUILDINGS.forEach((b) => {
+      OBJECTS.push({ d: (b.x + b.w) + (b.y + b.h), f: (n, dt) => drawBuilding(b, n, dt) });
+    });
+    REEDS.forEach((r) => {
+      OBJECTS.push({ d: r[0] + r[1] + 0.05, f: (n) => drawReeds(r[0], r[1], n) });
+    });
+    OBJECTS.push({ d: 2.4 + 8.6, f: () => drawScarecrow(2.4, 8.6) });
+    OBJECTS.push({ d: 5.6 + 4.55, f: (n) => drawTruck(5.6, 4.55, n) });
+    OBJECTS.push({ d: 1.4 + 6.4, f: () => drawHaystack(1.4, 6.4) });
+    OBJECTS.push({ d: 1.2 + 3.1, f: () => drawHaystack(1.2, 3.1) });
+    OBJECTS.push({ d: 8.5 + 2.1, f: () => drawCrates(8.5, 2.1) });
+    OBJECTS.push({ d: 10.6 + 5.5, f: () => drawCrates(10.6, 5.5) });
+    // أسوار الحقل (مقسمة لمقاطع لترتيب الرسم)
+    const fences = [
+      [2.3, 5.45, 2.3, 9.15],
+      [2.3, 9.15, 6.9, 9.15],
+      [2.3, 5.45, 6.9, 5.45]
+    ];
+    fences.forEach((f) => {
+      const steps = Math.max(2, Math.round(Math.hypot(f[2] - f[0], f[3] - f[1]) / 0.7));
+      for (let i = 0; i < steps; i++) {
+        const t0 = i / steps, t1 = (i + 1) / steps;
+        const ax = lerp(f[0], f[2], t0), ay = lerp(f[1], f[3], t0);
+        const bx = lerp(f[0], f[2], t1), by = lerp(f[1], f[3], t1);
+        const dep = (ax + ay + bx + by) / 2 + 0.55;
+        OBJECTS.push({ d: dep, f: () => fenceLine(ax, ay, bx, by) });
+      }
+    });
+  }
+
+  function drawWorld(now) {
+    const detail = cam.z > 0.62;
+    const [bx0, bx1, by0, by1] = worldRect();
+    drawSlab();
+    drawGround(now, detail);
+
+    const items = [];
+    for (let i = 0; i < S.plotCount; i++) {
+      const sp = PLOT_SPOTS[i];
+      const c = P(sp[0] + 0.5, sp[1] + 0.5);
+      if (c[0] < bx0 || c[0] > bx1 || c[1] < by0 || c[1] > by1) continue;
+      items.push({ d: (sp[0] + 1) + (sp[1] + 1) - 0.3, f: () => drawPlot(i, S.plots[i], now, detail) });
+    }
+    for (let i = 0; i < OBJECTS.length; i++) {
+      const o = OBJECTS[i];
+      items.push({ d: o.d, f: () => o.f(now, detail) });
+    }
+    items.sort((a, b) => a.d - b.d);
+    for (let i = 0; i < items.length; i++) items[i].f();
+
+    drawBadges(now);
+    drawParticles(now);
+  }
+
+  function drawBuilding(b, now, detail) {
+    if (b.kind === 'house') return drawHouse(b, now, detail);
+    if (b.kind === 'silo') return drawSilo(b, now, detail);
+    if (b.kind === 'bakery') return drawBakery(b, now, detail);
+    if (b.kind === 'market') return drawMarket(b, now, detail);
+    if (b.kind === 'well') return drawWell(b, now, detail);
+    if (b.kind === 'pen') return drawPen(b, now, detail);
+    if (b.kind === 'workshop') return drawWorkshop(b, now, detail);
+  }
+
+  function drawBadges(now) {
+    const bob = Math.sin(now / 380) * 2.5;
+    FACTORY_ORDER.forEach((id) => {
+      if (!factoryReady(id)) return;
+      const b = BUILDINGS.find((x) => x.id === id);
+      if (!b) return;
+      const c = P(b.x + b.w / 2, b.y + b.h / 2);
+      breadBadge(c[0], c[1] - 128 + bob);
+    });
+    if (S.coop.eggs > 0) {
+      const c = P(11.5, 9.35);
+      eggBadge(c[0], c[1] - 34 + bob);
+    }
+    if (S.orders.some(canDeliver)) {
+      const c = P(9, 10.35);
+      alertBadge(c[0], c[1] - 96 + bob);
+    }
+  }
+
+  function render(now) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const g = ctx.createLinearGradient(0, 0, 0, VH);
+    g.addColorStop(0, '#35643a');
+    g.addColorStop(0.4, '#2a5030');
+    g.addColorStop(1, '#17301f');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, VW, VH);
+    // نجوم/لمعة خفيفة
+    ctx.save();
+    ctx.translate(VW / 2 + cam.x, VH / 2 + cam.y);
+    ctx.scale(cam.z, cam.z);
+    ctx.translate(-ORX, -ORY);
+    drawWorld(now);
+    ctx.restore();
+  }
+
+  /* ==========================================================================
+     واجهة المستخدم
+     ========================================================================== */
+
+  let toastTimer = 0;
+  function toast(msg, ms) {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), ms || 2100);
+  }
+
+  function syncHud() {
+    $('#coins').textContent = nf(S.coins);
+    $('#lvlNum').textContent = S.level;
+    const need = xpNeed(S.level);
+    $('#xpfill').style.width = Math.min(100, (S.xp / need) * 100) + '%';
+    $('#store').textContent = storeUsed() + '/' + CAP;
+  }
+
+  let curSheet = null;
+  const sheetEl = $('#sheet');
+  function sheetOpen() { return sheetEl.classList.contains('open'); }
+  function openSheet(title, html, mount) {
+    $('#sheetTitle').textContent = title;
+    $('#sheetBody').innerHTML = html;
+    sheetEl.classList.add('open');
+    if (mount) mount($('#sheetBody'));
+    syncHud();
+  }
+  function closeSheet() {
+    sheetEl.classList.remove('open');
+    curSheet = null;
+    document.querySelectorAll('.dockbtn').forEach((b) => b.classList.remove('on'));
+  }
+  function refreshSheet() {
+    if (!curSheet) return;
+    const t = curSheet;
+    if (t.type === 'seed') seedSheet(t.plot);
+    else if (t.type === 'storage') storageSheet();
+    else if (t.type === 'orders') ordersSheet();
+    else if (t.type === 'factories') factoriesSheet();
+    else if (t.type === 'pen') penSheet();
+    else if (t.type === 'expand') expandSheet();
+    else if (t.type === 'house') houseSheet();
+  }
+
+  /* ------------------------------ الأيقونات ------------------------------ */
+  const ICO = {
+    wheat: '<svg viewBox="0 0 24 24"><path d="M12 21.5V10"/><path d="M12 10c-2.6 0-4-2-4-4.6 2.6 0 4 2 4 4.6z"/><path d="M12 10c2.6 0 4-2 4-4.6-2.6 0-4 2-4 4.6z"/><path d="M12 15.4c-2.6 0-4-2-4-4.6 2.6 0 4 2 4 4.6z"/><path d="M12 15.4c2.6 0 4-2 4-4.6-2.6 0-4 2-4 4.6z"/></svg>',
+    corn: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="10.6" rx="4" ry="7"/><path d="M12 17.6c-3.4 0-6-1.8-6.6-4.6 2.4-.6 4.9.7 5.6 2.8"/><path d="M12 17.6c3.4 0 6-1.8 6.6-4.6-2.4-.6-4.9.7-5.6 2.8"/></svg>',
+    tomato: '<svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="6.4"/><path d="M12 7.6c-.2-1.6-1.2-2.8-2.8-3.4M12 7.6c.2-1.6 1.2-2.8 2.8-3.4M8.8 8l3.2 1.6L15.2 8"/></svg>',
+    cotton: '<svg viewBox="0 0 24 24"><circle cx="9" cy="10" r="3.3"/><circle cx="15" cy="10" r="3.3"/><circle cx="12" cy="14" r="3.5"/><path d="M12 17.6v3.6"/></svg>',
+    bread: '<svg viewBox="0 0 24 24"><path d="M4.4 11.4c0-3.1 2.6-5.6 5.7-5.6h3.8c3.1 0 5.7 2.5 5.7 5.6 0 1.7-1.2 2.7-2.8 2.7H7.2c-1.6 0-2.8-1-2.8-2.7z"/><path d="M7.4 14.1v3.3a1.6 1.6 0 0 0 1.6 1.6h6a1.6 1.6 0 0 0 1.6-1.6v-3.3"/><path d="M9.7 9.4l1.4 3M13.3 9.4l1.4 3"/></svg>',
+    oil: '<svg viewBox="0 0 24 24"><path d="M10 3.4h4v2.8l2.2 2.6v9.8a1.8 1.8 0 0 1-1.8 1.8H9.6a1.8 1.8 0 0 1-1.8-1.8V8.8L10 6.2z"/><path d="M7.8 13h8.4"/></svg>',
+    cloth: '<svg viewBox="0 0 24 24"><path d="M3.6 9 12 4.8 20.4 9 12 13.2z"/><path d="M3.6 13 12 17.2l8.4-4.2"/><path d="M3.6 16.4 12 20.6l8.4-4.2"/></svg>',
+    egg: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="13" rx="5.4" ry="7.2"/></svg>',
+    clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.6V12l3 2"/></svg>',
+    coin: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M12 8.6v6.8M9.9 9.8h3.2a1.8 1.8 0 0 1 0 3.6h-2.2a1.8 1.8 0 0 0 0 3.6h3.2"/></svg>',
+    fire: '<svg viewBox="0 0 24 24"><path d="M12 3.6c3 3.4 6 6 6 9.5A6 6 0 0 1 6 13.1c0-2 1-3.6 2.6-5.2.3 1.6 1 2.6 2.2 3.2-.6-3 0-5.5 1.2-7.5z"/></svg>',
+    drop: '<svg viewBox="0 0 24 24"><path d="M12 3.6c3 4 5.4 6.4 5.4 9.2a5.4 5.4 0 1 1-10.8 0c0-2.8 2.4-5.2 5.4-9.2z"/></svg>',
+    star: '<svg viewBox="0 0 24 24"><path d="M12 3.8l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.9-5.2 2.9 1-5.9L3.5 10l5.9-.8z"/></svg>',
+    level: '<svg viewBox="0 0 24 24"><path d="M12 3.6l2.8 5.8 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 10.3l6.2-.9z"/></svg>',
+    home: '<svg viewBox="0 0 24 24"><path d="M4 11 12 4.4 20 11v8.4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/></svg>',
+    user: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.8"/><path d="M4.8 20.4c0-3.7 3.2-6 7.2-6s7.2 2.3 7.2 6"/></svg>',
+    seed: '<svg viewBox="0 0 24 24"><path d="M12 20.6v-8.2"/><path d="M12 12.4c0-3.2 2.2-5.4 5.4-5.4 0 3.2-2.2 5.4-5.4 5.4z"/><path d="M12 14.6c0-3.2-2.2-5.4-5.4-5.4 0 3.2 2.2 5.4 5.4 5.4z"/></svg>'
+  };
+  const ITEM_COL = {
+    wheat: '#c9a227', corn: '#e0a92c', tomato: '#d94b34', cotton: '#9aa79a',
+    bread: '#c98a45', egg: '#d9c08a', oil: '#c9a227', cloth: '#8a7bb5'
+  };
+  function ic(name, color, size) {
+    return '<span class="ico-s" style="color:' + (color || '#7d8a72') + (size ? ';--is:' + size + 'px' : '') + '">' + (ICO[name] || '') + '</span>';
+  }
+  function itemIcon(k) { return ic(k, ITEM_COL[k] || '#7d8a72'); }
+
+  /* ------------------------------ الشيتات ------------------------------ */
+  function seedSheet(i) {
+    curSheet = { type: 'seed', plot: i };
+    let h = '<div class="sheet-sub">اختار المحصول — الأرض فاضية</div>';
+    CROP_ORDER.forEach((k) => {
+      const c = CROPS[k];
+      const locked = S.level < c.lvl;
+      const poor = S.coins < c.cost;
+      h += '<div class="card"><div class="ic">' + itemIcon(k) + '</div>' +
+        '<div class="info"><div class="nm">' + c.name + '</div>' +
+        '<div class="meta"><span>' + ic('clock') + ' ' + tfmt(c.time * 1000) + '</span>' +
+        '<span>' + ic('coin', '#b98a2e') + ' <b>' + c.cost + '</b></span>' +
+        '<span>' + ic('star', '#8ea94a') + ' +' + c.xp + '</span>' +
+        '<span>' + c.yield + ' حبة</span></div></div>' +
+        '<button class="btn sm' + (locked || poor ? '' : ' gold') + '" ' + (locked || poor ? 'disabled' : '') +
+        ' data-plant="' + k + '">' + (locked ? 'مستوى ' + c.lvl : 'ازرع') + '</button></div>';
+    });
+    openSheet('زراعة', h, (root) => {
+      root.querySelectorAll('[data-plant]').forEach((b) => {
+        b.onclick = () => {
+          if (plant(i, b.dataset.plant)) { closeSheet(); }
+          else refreshSheet();
+        };
+      });
+    });
+  }
+
+  function fieldSheet() {
+    curSheet = { type: 'field' };
+    const plots = S.plots.slice(0, S.plotCount);
+    const planted = plots.filter((p) => p.c).length;
+    const ready = plots.filter((p) => p.c && Date.now() >= p.rd).length;
+    const now = Date.now();
+    let h = '<div class="sheet-sub">' + plots.length + ' أرض — ' + planted + ' مزروع، ' + ready + ' جاهز للحصاد</div>';
+    const byCrop = {};
+    plots.forEach((p) => {
+      if (!p.c) return;
+      const g = byCrop[p.c] || (byCrop[p.c] = { n: 0, ready: 0, soon: Infinity });
+      g.n++;
+      if (p.rd <= now) g.ready++;
+      g.soon = Math.min(g.soon, p.rd - now);
+    });
+    const keys = Object.keys(byCrop);
+    if (keys.length) {
+      h += '<div class="grid2">';
+      keys.forEach((k) => {
+        const g = byCrop[k], it = ITEMS[k];
+        const st = g.ready === g.n ? '<span style="color:#2e7d32">جاهز</span>'
+          : g.ready > 0 ? '<span style="color:#2e7d32">جاهز ' + g.ready + '</span> من ' + g.n
+          : 'بعد ' + tfmt(g.soon);
+        h += '<div class="stcard"><div class="top">' + itemIcon(k) +
+          '<span class="nm">' + (it ? it.name : k) + '</span></div>' +
+          '<div class="cnt">' + g.n + ' <small>' + st + '</small></div></div>';
+      });
+      h += '</div>';
+    } else {
+      h += '<div class="empty">مفيش حاجة مزروعة — دوس على أرض فاضية عشان تزرع</div>';
+    }
+    if (ready) h += '<button class="btn gold" data-all="1" style="margin-top:10px">حصاد الكل (' + ready + ')</button>';
+    openSheet('الحقل', h, (root) => {
+      const b = root.querySelector('[data-all]');
+      if (b) b.onclick = () => {
+        let n = 0;
+        for (let i = 0; i < S.plotCount; i++) if (S.plots[i].c && Date.now() >= S.plots[i].rd) { if (harvest(i)) n++; }
+        if (n) toast('حصاد ' + n + ' أرض');
+        save(); syncHud(); refreshSheet();
+      };
+    });
+  }
+
+  function storageSheet() {
+    curSheet = { type: 'storage' };
+    let h = '<div class="sheet-sub">المخزن ' + storeUsed() + ' من ' + CAP + ' — «بيع» تحوّل المحصول لعملات</div>';
+    const have = ITEM_ORDER.filter((k) => (S.items[k] || 0) > 0);
+    if (!have.length) {
+      h += '<div class="empty">المخزن فاضي — احصد الأول</div>';
+    } else {
+      h += '<div class="grid2">';
+      have.forEach((k) => {
+        const it = ITEMS[k];
+        h += '<div class="stcard"><div class="top">' + itemIcon(k) +
+          '<span class="nm">' + it.name + '</span></div>' +
+          '<div class="cnt">' + S.items[k] + ' <small>× ' + it.sell + '</small></div>' +
+          '<button class="btn sm gold" data-sell="' + k + '">بيع (' + nf(it.sell * S.items[k]) + ')</button></div>';
+      });
+      h += '</div>';
+    }
+    openSheet('المخزن', h, (root) => {
+      root.querySelectorAll('[data-sell]').forEach((b) => {
+        b.onclick = () => sellItem(b.dataset.sell);
+      });
+    });
+  }
+
+  function ordersSheet() {
+    curSheet = { type: 'orders' };
+    let h = '<div class="sheet-sub">سلّم الطلبات وخد عملات وخبرة</div>';
+    S.orders.forEach((o) => {
+      const ok = canDeliver(o);
+      let chips = '';
+      for (const k in o.items) {
+        const have = S.items[k] || 0;
+        const need = o.items[k];
+        chips += '<span class="chip' + (have >= need ? ' ok' : '') + '">' + itemIcon(k) +
+          have + '/' + need + '</span>';
+      }
+      h += '<div class="card"><div class="av av' + (o.emoji.length % 4) + '">' + ic('user', '#8a6a2e', 22) + '</div>' +
+        '<div class="info"><div class="nm">' + o.who + '</div>' +
+        '<div class="meta">' + chips + '</div>' +
+        '<div class="meta"><span>' + ic('coin', '#b98a2e') + ' <b>' + nf(o.coins) + '</b></span>' +
+        '<span>' + ic('star', '#8ea94a') + ' +' + o.xp + '</span></div></div>' +
+        '<button class="btn sm' + (ok ? ' gold' : '') + '" ' + (ok ? '' : 'disabled') +
+        ' data-deliver="' + o.id + '">تسليم</button></div>';
+    });
+    openSheet('الطلبات', h, (root) => {
+      root.querySelectorAll('[data-deliver]').forEach((b) => {
+        b.onclick = () => deliver(b.dataset.deliver);
+      });
+    });
+  }
+
+  function factoriesSheet() {
+    curSheet = { type: 'factories' };
+    let h = '<div class="sheet-sub">كل مصنع بياخد محصول خام ويرجّع منتج يتباع أو يتسلّم في الطلبات</div>';
+    FACTORY_ORDER.forEach((id) => {
+      const f = FACTORIES[id];
+      const locked = S.level < f.lvl;
+      const job = S.jobs[id];
+      let status = 'فاضي — مستني خام';
+      if (locked) status = 'بيفتح عند المستوى ' + f.lvl;
+      else if (job) status = Date.now() >= job.rd ? 'المنتج جاهز — دوس اجمع' : 'شغال، باقي ' + tfmt(job.rd - Date.now());
+      const can = !locked && !job && (S.items[f.need] || 0) >= f.qty;
+      h += '<div class="card"><div class="ic">' + ic(f.icon, f.col) + '</div>' +
+        '<div class="info"><div class="nm">' + f.name + '</div>' +
+        '<div class="meta"><span>يحوّل ' + f.qty + ' ' + ITEMS[f.need].name + ' لـ ' + ITEMS[f.out].name + '</span>' +
+        '<span>' + ic('clock') + ' ' + tfmt(f.time * 1000) + '</span>' +
+        '<span>عندك ' + (S.items[f.need] || 0) + ' ' + ITEMS[f.need].name + '</span></div>' +
+        '<div class="meta"><span>' + status + '</span></div></div>' +
+        (locked ? '<button class="btn sm" disabled>مقفول</button>'
+          : (job ? (Date.now() >= job.rd
+            ? '<button class="btn sm gold" data-collect="' + id + '">اجمع</button>'
+            : '<button class="btn sm" disabled>...</button>')
+            : '<button class="btn sm' + (can ? ' gold' : '') + '" ' + (can ? '' : 'disabled') + ' data-start="' + id + '">اطبخ</button>')) +
+        '</div>';
+    });
+    openSheet('المصانع', h, (root) => {
+      root.querySelectorAll('[data-start]').forEach((b) => { b.onclick = () => startFactory(b.dataset.start); });
+      root.querySelectorAll('[data-collect]').forEach((b) => { b.onclick = () => collectFactory(b.dataset.collect); });
+    });
+  }
+
+  function factorySheet(id) {
+    curSheet = { type: 'factories' };
+    factoriesSheet();
+  }
+
+  function penSheet() {
+    curSheet = { type: 'pen' };
+    let h = '';
+    if (S.level < COOP_LVL) {
+      h = '<div class="empty">الحظيرة بتفتح عند المستوى ' + COOP_LVL + '</div>';
+    } else {
+      const left = Math.max(0, COOP_TIME * 1000 - (Date.now() - S.coop.at));
+      h = '<div class="sheet-sub">الفراخ بتبيض كل ' + tfmt(COOP_TIME * 1000) + ' — لحد ' + COOP_MAX + ' بيضات</div>' +
+        '<div class="card"><div class="ic">' + ic('egg', '#d9c08a') + '</div>' +
+        '<div class="info"><div class="nm">بيض</div>' +
+        '<div class="meta"><span>متاح: ' + S.coop.eggs + ' من ' + COOP_MAX + '</span>' +
+        (S.coop.eggs < COOP_MAX ? '<span>اللي جاي بعد ' + tfmt(left) + '</span>' : '') + '</div></div>' +
+        '<button class="btn sm' + (S.coop.eggs > 0 ? ' gold' : '') + '" ' + (S.coop.eggs > 0 ? '' : 'disabled') +
+        ' id="egg-collect">اجمع</button></div>' +
+        '<div class="rowsep"></div>' +
+        '<div class="sheet-sub">في الحظيرة: جاموسة، بقرة، ماعز، خروف وفراخ</div>';
+    }
+    openSheet('الحظيرة', h, (root) => {
+      const b = root.querySelector('#egg-collect');
+      if (b) b.onclick = () => collectEggs();
+    });
+  }
+
+  function expandSheet() {
+    curSheet = { type: 'expand' };
+    const maxed = S.plotCount >= PLOT_SPOTS.length;
+    const cost = plotCost();
+    let h = '<div class="sheet-sub">الأرض اللي بتزرع فيها: ' + S.plotCount + ' من ' + PLOT_SPOTS.length + '</div>';
+    if (maxed) {
+      h += '<div class="empty">كل الأرض اتفتحت</div>';
+    } else {
+      h += '<div class="card"><div class="ic">' + ic('seed', '#6fa83a') + '</div><div class="info">' +
+        '<div class="nm">أرض زرع جديدة</div>' +
+        '<div class="meta"><span>السعر: <b>' + nf(cost) + '</b> عملة</span><span>معاك: ' + nf(S.coins) + '</span></div></div>' +
+        '<button class="btn sm' + (S.coins >= cost ? ' gold' : '') + '" ' + (S.coins >= cost ? '' : 'disabled') +
+        ' id="buy-plot">اشتري</button></div>';
+    }
+    openSheet('توسيع الحقل', h, (root) => {
+      const b = root.querySelector('#buy-plot');
+      if (b) b.onclick = () => buyPlot();
+    });
+  }
+
+  function houseSheet() {
+    curSheet = { type: 'house' };
+    const h = '<div class="sheet-sub">مزرعتك في الغيط</div>' +
+      '<div class="card"><div class="ic">' + ic('level', '#d9a93a') + '</div><div class="info">' +
+      '<div class="nm">المستوى ' + S.level + '</div>' +
+      '<div class="meta"><span>خبرة ' + nf(S.xp) + ' / ' + nf(xpNeed(S.level)) + '</span></div></div></div>' +
+      '<div class="card"><div class="ic">' + ic('coin', '#b98a2e') + '</div><div class="info">' +
+      '<div class="nm">' + nf(S.coins) + ' عملة</div>' +
+      '<div class="meta"><span>مخزن ' + storeUsed() + '/' + CAP + '</span></div></div></div>' +
+      '<div class="card"><div class="ic">' + ic('seed', '#6fa83a') + '</div><div class="info">' +
+      '<div class="nm">أرض الزرع</div>' +
+      '<div class="meta"><span>' + S.plotCount + ' أرض</span></div></div>' +
+      '<button class="btn sm ghost" id="go-expand">توسيع</button></div>' +
+      '<div class="sheet-sub" style="margin-top:12px">الحفظ تلقائي — تقدر تقفل وتفتح في أي وقت</div>';
+    openSheet('البيت', h, (root) => {
+      const b = root.querySelector('#go-expand');
+      if (b) b.onclick = () => expandSheet();
+    });
+  }
+
+  /* ------------------------------ الشريط السفلي ------------------------------ */
+  const ICONS = {
+    field: '<svg viewBox="0 0 24 24"><path d="M4 20.4 7.6 9.8h8.8L20 20.4z"/><path d="M6.4 15.2h11.2M8.2 19h7.6"/><path d="M12 9.8V6.6"/><path d="M12 7.4c0-2 1.4-3.4 3.4-3.4 0 2-1.4 3.4-3.4 3.4z"/><path d="M12 8.2c0-2-1.4-3.4-3.4-3.4 0 2 1.4 3.4 3.4 3.4z"/></svg>',
+    storage: '<svg viewBox="0 0 24 24"><path d="M3.5 7.6 12 3.4l8.5 4.2v8.8L12 20.6 3.5 16.4z"/><path d="M3.5 7.6 12 11.8l8.5-4.2M12 11.8v8.8"/></svg>',
+    orders: '<svg viewBox="0 0 24 24"><rect x="5" y="4.6" width="14" height="15.8" rx="2.6"/><path d="M9 4.6V3.4h6v1.2M8.6 10.4h6.8M8.6 14.2h6.8M8.6 18h4.2"/></svg>',
+    bakery: '<svg viewBox="0 0 24 24"><path d="M4.4 11.4c0-3.1 2.6-5.6 5.7-5.6h3.8c3.1 0 5.7 2.5 5.7 5.6 0 1.7-1.2 2.7-2.8 2.7H7.2c-1.6 0-2.8-1-2.8-2.7z"/><path d="M7.4 14.1v3.3a1.6 1.6 0 0 0 1.6 1.6h6a1.6 1.6 0 0 0 1.6-1.6v-3.3"/><path d="M9.7 9.4l1.4 3M13.3 9.4l1.4 3"/></svg>',
+    factory: '<svg viewBox="0 0 24 24"><path d="M3.6 20.4V9.6l5 3.2V9.6l5 3.2V6.6h4.2v13.8z"/><path d="M6.4 3.4h2.4v4.4H6.4z"/><path d="M16.6 10.4h2.4"/></svg>',
+    cow: '<svg viewBox="0 0 24 24"><path d="M6.6 8.4C6.6 6.6 8.4 5.4 12 5.4s5.4 1.2 5.4 3v4.2c0 3.2-2.4 5.4-5.4 5.4s-5.4-2.2-5.4-5.4z"/><path d="M6.6 8.4c-1.6-.4-2.6-1.4-2.6-3 1.6 0 2.6.8 2.6 3z"/><path d="M17.4 8.4c1.6-.4 2.6-1.4 2.6-3-1.6 0-2.6.8-2.6 3z"/><circle cx="9.8" cy="11" r=".9"/><circle cx="14.2" cy="11" r=".9"/><path d="M10.4 15.2c.9.7 2.3.7 3.2 0"/></svg>',
+    pen: '<svg viewBox="0 0 24 24"><path d="M3.6 10.2 12 4.2l8.4 6v9.2a1 1 0 0 1-1 1H4.6a1 1 0 0 1-1-1z"/><path d="M9.4 20.4v-5.2h5.2v5.2"/></svg>',
+    expand: '<svg viewBox="0 0 24 24"><path d="M4.2 9.6V4.2h5.4M19.8 14.4v5.4h-5.4"/><path d="M19.8 9.6V4.2h-5.4M4.2 14.4v5.4h5.4"/><path d="M12 9.6v4.8M9.6 12h4.8"/></svg>'
+  };
+
+  const DOCK = [
+    { id: 'field', icon: ICONS.field, label: 'الحقل', fn: fieldSheet },
+    { id: 'storage', icon: ICONS.storage, label: 'المخزن', fn: storageSheet },
+    { id: 'orders', icon: ICONS.orders, label: 'الطلبات', fn: ordersSheet },
+    { id: 'factories', icon: ICONS.factory, label: 'المصانع', fn: factoriesSheet },
+    { id: 'pen', icon: ICONS.cow, label: 'الحظيرة', fn: penSheet },
+    { id: 'expand', icon: ICONS.expand, label: 'توسيع', fn: expandSheet }
+  ];
+
+  function renderDock() {
+    const wrap = $('#dock .wrap');
+    wrap.innerHTML = '';
+    DOCK.forEach((d) => {
+      const b = document.createElement('button');
+      b.className = 'dockbtn';
+      b.dataset.id = d.id;
+      b.innerHTML = '<span class="di">' + d.icon + '</span><span>' + d.label + '</span>';
+      b.onclick = () => {
+        if (sheetEl.classList.contains('open') && curSheet && curSheet.type === d.id) { closeSheet(); return; }
+        document.querySelectorAll('.dockbtn').forEach((x) => x.classList.toggle('on', x === b));
+        d.fn();
+      };
+      wrap.appendChild(b);
+    });
+    updateBadges();
+  }
+
+  function updateBadges() {
+    const map = {
+      field: S.plots.slice(0, S.plotCount).some((p) => p.c && Date.now() >= p.rd),
+      orders: S.orders.some(canDeliver),
+      factories: FACTORY_ORDER.some((id) => factoryReady(id)),
+      pen: S.coop.eggs > 0 && S.level >= COOP_LVL
+    };
+    document.querySelectorAll('.dockbtn').forEach((b) => {
+      const has = map[b.dataset.id];
+      let dot = b.querySelector('.dot');
+      if (has && !dot) { dot = document.createElement('span'); dot.className = 'dot'; b.appendChild(dot); }
+      if (!has && dot) dot.remove();
+    });
+  }
+
+  /* ==========================================================================
+     الإدخال
+     ========================================================================== */
+
+  const pointers = new Map();
+  let drag = null, pinch = null;
+
+  function centerOn(gx, gy, z) {
+    if (z) cam.tz = z;
+    const p = P(gx, gy);
+    cam.tx = -(p[0] - ORX) * cam.tz;
+    cam.ty = -(p[1] - ORY) * cam.tz;
+    if (!z) { cam.x = cam.tx; cam.y = cam.ty; cam.z = cam.tz; }
+  }
+
+  function zoomAt(sx, sy, f) {
+    const z0 = cam.tz, z1 = clamp(z0 * f, 0.36, 1.9);
+    if (z1 === z0) return;
+    const wx = (sx - VW / 2 - cam.tx) / z0 + ORX;
+    const wy = (sy - VH / 2 - cam.ty) / z0 + ORY;
+    cam.tz = z1;
+    cam.tx = sx - VW / 2 - (wx - ORX) * z1;
+    cam.ty = sy - VH / 2 - (wy - ORY) * z1;
+  }
+
+  function screenToWorld(sx, sy) {
+    return [(sx - VW / 2 - cam.x) / cam.z + ORX, (sy - VH / 2 - cam.y) / cam.z + ORY];
+  }
+  function worldToGrid(wx, wy) {
+    return [(wx / (TW / 2) + wy / (TH / 2)) / 2, (wy / (TH / 2) - wx / (TW / 2)) / 2];
+  }
+
+  function hitBuilding(b, wx, wy) {
+    const c = P(b.x + b.w / 2, b.y + b.h / 2);
+    const rx = (b.w + b.h) * TW / 4 * 1.02;
+    const ry = (b.w + b.h) * TH / 4 + 46;
+    const cy = c[1] - 26;
+    const dx = (wx - c[0]) / rx, dy = (wy - cy) / ry;
+    return dx * dx + dy * dy <= 1;
+  }
+
+  function onPlotTap(i) {
+    const p = S.plots[i];
+    if (!p.c) { seedSheet(i); return; }
+    if (Date.now() < p.rd) { toast(CROPS[p.c].name + ' لسه ' + tfmt(p.rd - Date.now())); return; }
+    harvest(i);
+  }
+
+  function onBuildingTap(b) {
+    if (b.kind === 'house') houseSheet();
+    else if (b.kind === 'silo') storageSheet();
+    else if (b.kind === 'bakery') factorySheet('bakery');
+    else if (b.kind === 'workshop') factorySheet(b.cfg);
+    else if (b.kind === 'pen') penSheet();
+    else if (b.kind === 'market') ordersSheet();
+    else if (b.kind === 'well') toast('البئر بيغذي الترعة');
+  }
+
+  function tapAt(sx, sy) {
+    const w = screenToWorld(sx, sy);
+    // الأرض المزروعة
+    for (let i = S.plotCount - 1; i >= 0; i--) {
+      const sp = PLOT_SPOTS[i];
+      const g = worldToGrid(w[0], w[1]);
+      if (g[0] >= sp[0] && g[0] <= sp[0] + 1 && g[1] >= sp[1] && g[1] <= sp[1] + 1) {
+        onPlotTap(i);
+        return;
+      }
+    }
+    // المباني — الأقرب للأمام الأول
+    const bs = BUILDINGS.slice().sort((a, b) => ((b.x + b.w) + (b.y + b.h)) - ((a.x + a.w) + (a.y + a.h)));
+    for (let i = 0; i < bs.length; i++) {
+      if (hitBuilding(bs[i], w[0], w[1])) { onBuildingTap(bs[i]); return; }
+    }
+  }
+
+  cv.addEventListener('pointerdown', (e) => {
+    cv.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) {
+      drag = { sx: e.clientX, sy: e.clientY, cx: cam.tx, cy: cam.ty, moved: false, t: Date.now() };
+    } else if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      pinch = {
+        d: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y),
+        z: cam.tz,
+        mx: (pts[0].x + pts[1].x) / 2, my: (pts[0].y + pts[1].y) / 2,
+        cx: cam.tx, cy: cam.ty
+      };
+      if (drag) drag.moved = true;
+    }
+  });
+
+  cv.addEventListener('pointermove', (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 2 && pinch) {
+      const pts = [...pointers.values()];
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      const mx = (pts[0].x + pts[1].x) / 2, my = (pts[0].y + pts[1].y) / 2;
+      cam.tz = clamp(pinch.z * (d / Math.max(1, pinch.d)), 0.36, 1.9);
+      cam.tx = pinch.cx + (mx - pinch.mx);
+      cam.ty = pinch.cy + (my - pinch.my);
+      return;
+    }
+    if (drag && pointers.size === 1) {
+      const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+      if (Math.abs(dx) + Math.abs(dy) > 7) drag.moved = true;
+      cam.tx = drag.cx + dx;
+      cam.ty = drag.cy + dy;
+    }
+  });
+
+  function endPointer(e) {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinch = null;
+    if (pointers.size === 0) {
+      if (drag && !drag.moved && Date.now() - drag.t < 700) tapAt(e.clientX, e.clientY);
+      drag = null;
+    }
+  }
+  cv.addEventListener('pointerup', endPointer);
+  cv.addEventListener('pointercancel', endPointer);
+
+  cv.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0013));
+  }, { passive: false });
+
+  $('#zin').onclick = () => zoomAt(VW / 2, VH / 2, 1.25);
+  $('#zout').onclick = () => zoomAt(VW / 2, VH / 2, 0.8);
+  $('#zfit').onclick = () => { centerOn(5.5, 6.5, clamp(VW / 900, 0.42, 1.0)); cam.x = cam.tx; cam.y = cam.ty; };
+
+  $('#sheetClose').onclick = closeSheet;
+  // سحب الشيت لتحت
+  let shY = null;
+  sheetEl.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('#sheetBody') && $('#sheetBody').scrollTop > 4) return;
+    shY = e.clientY;
+  });
+  sheetEl.addEventListener('pointerup', (e) => {
+    if (shY !== null && e.clientY - shY > 60) closeSheet();
+    shY = null;
+  });
+
+  /* ==========================================================================
+     التشغيل
+     ========================================================================== */
+
+  function resize() {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    VW = window.innerWidth;
+    VH = window.innerHeight;
+    cv.width = Math.round(VW * dpr);
+    cv.height = Math.round(VH * dpr);
+  }
+  window.addEventListener('resize', resize);
+
+  let lastSave = 0;
+  function frame(now) {
+    cam.x += (cam.tx - cam.x) * 0.28;
+    cam.y += (cam.ty - cam.y) * 0.28;
+    cam.z += (cam.tz - cam.z) * 0.28;
+    render(now);
+    if (now - lastSave > 6000) { lastSave = now; save(); }
+    requestAnimationFrame(frame);
+  }
+
+  function boot() {
+    load();
+    initDecor();
+    buildObjects();
+    resize();
+    renderDock();
+    syncHud();
+    const z0 = clamp(VW / 900, 0.42, 1.0);
+    centerOn(5.5, 6.5, z0);
+    cam.x = cam.tx; cam.y = cam.ty; cam.z = cam.tz;
+
+    if (!S.welcome) {
+      $('#modal').classList.remove('hidden');
+    } else {
+      $('#modal').classList.add('hidden');
+    }
+    $('#startBtn').onclick = () => {
+      $('#modal').classList.add('hidden');
+      S.welcome = true;
+      save();
+      centerOn(5.5, 6.5, clamp(VW / 620, 0.5, 1.35));
+      setTimeout(() => toast('دوس على أي أرض فاضية في الحقل وازرع', 3200), 500);
+    };
+    setInterval(() => {
+      coopTick();
+      syncHud();
+      updateBadges();
+      if (sheetOpen()) refreshSheet();
+    }, 700);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+    window.addEventListener('pagehide', save);
+    requestAnimationFrame(frame);
+  }
+
+  // نقطة وصول للتشخيص (اختبار اللمس من الخارج)
+  window.__gheit = {
+    state: () => S,
+    plotScreen: (i) => {
+      const sp = PLOT_SPOTS[i];
+      const w = P(sp[0] + 0.5, sp[1] + 0.5);
+      return [VW / 2 + cam.x + (w[0] - ORX) * cam.z, VH / 2 + cam.y + (w[1] - ORY) * cam.z];
+    },
+    bldScreen: (id) => {
+      const b = BUILDINGS.find((x) => x.id === id);
+      if (!b) return null;
+      const w = P(b.x + b.w / 2, b.y + b.h / 2);
+      return [VW / 2 + cam.x + (w[0] - ORX) * cam.z, VH / 2 + cam.y + (w[1] - 26 - ORY) * cam.z];
+    },
+    setCoins: (n) => { S.coins = n; syncHud(); },
+    setLevel: (n) => { S.level = n; syncHud(); renderDock(); },
+    addItems: (k, n) => { S.items[k] = (S.items[k] || 0) + n; syncHud(); },
+    growAll: () => { S.plots.forEach((p) => { if (p.c) p.rd = Date.now() - 1; }); },
+    save: save
+  };
+
+  boot();
+})();
+</script>
+</body>
+</html>
